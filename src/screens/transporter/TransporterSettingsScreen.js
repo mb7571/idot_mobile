@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon, { IconLabel } from '../../components/AppIcon';
 import { useAuth } from '../../context/AuthContext';
 
 const TransporterSettingsScreen = ({ navigation }) => {
@@ -16,11 +17,25 @@ const TransporterSettingsScreen = ({ navigation }) => {
 
   const menuItems = [
     {
-      icon: '👤',
+      icon: 'chart',
+      title: 'Dashboard',
+      subtitle: 'Overview, stats & quick actions',
+      screen: 'TransporterDashboard',
+      color: '#2563EB',
+    },
+    {
+      icon: 'person',
       title: 'My Profile',
       subtitle: 'View your business details & edit',
       screen: 'TransporterMyProfile',
       color: '#3B82F6',
+    },
+    {
+      icon: 'medal',
+      title: 'Subscription Plan',
+      subtitle: 'Coverage, visibility & renewals',
+      screen: 'TransporterSubscription',
+      color: '#D97706',
     },
     {
       icon: 'ℹ️',
@@ -30,28 +45,28 @@ const TransporterSettingsScreen = ({ navigation }) => {
       color: '#0EA5E9',
     },
     {
-      icon: '❓',
+      icon: 'help',
       title: 'FAQ',
       subtitle: 'Frequently asked questions',
       onPress: () => navigation.navigate('Content', { type: 'faq' }),
       color: '#14B8A6',
     },
     {
-      icon: '📜',
+      icon: 'document',
       title: 'Terms & Conditions',
       subtitle: 'Transporter terms',
       onPress: () => navigation.navigate('Content', { type: 'transporter_terms' }),
       color: '#8B5CF6',
     },
     {
-      icon: '🔒',
+      icon: 'lock',
       title: 'Privacy Policy',
       subtitle: 'Read our privacy policy',
       onPress: () => navigation.navigate('Content', { type: 'privacy_policy' }),
       color: '#6366F1',
     },
     {
-      icon: '📞',
+      icon: 'phone',
       title: 'Help & Contact',
       subtitle: 'Get support',
       onPress: () => navigation.navigate('Content', { type: 'contact' }),
@@ -79,8 +94,28 @@ const TransporterSettingsScreen = ({ navigation }) => {
           <View style={styles.roleBadge}>
             <Text style={styles.roleText}>Transporter</Text>
           </View>
-          {user?.mobile && <Text style={styles.profileInfo}>📱 {user.mobile}</Text>}
-          {user?.email && <Text style={styles.profileInfo}>📧 {user.email}</Text>}
+          {user?.mobile && (
+            <IconLabel
+              icon="mobile"
+              size={12}
+              color="rgba(255,255,255,0.85)"
+              style={styles.profileInfoRow}
+              textStyle={styles.profileInfo}
+            >
+              {user.mobile}
+            </IconLabel>
+          )}
+          {user?.email && (
+            <IconLabel
+              icon="email"
+              size={12}
+              color="rgba(255,255,255,0.85)"
+              style={styles.profileInfoRow}
+              textStyle={styles.profileInfo}
+            >
+              {user.email}
+            </IconLabel>
+          )}
         </View>
       </LinearGradient>
 
@@ -95,7 +130,7 @@ const TransporterSettingsScreen = ({ navigation }) => {
             activeOpacity={0.7}
           >
             <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
-              <Text style={styles.menuIconText}>{item.icon}</Text>
+              <AppIcon name={item.icon} size={19} color={item.color} />
             </View>
             <View style={styles.menuInfo}>
               <Text style={styles.menuTitle}>{item.title}</Text>
@@ -113,7 +148,7 @@ const TransporterSettingsScreen = ({ navigation }) => {
             end={{ x: 1, y: 0 }}
             style={styles.logoutGradient}
           >
-            <Text style={styles.logoutIcon}>🚪</Text>
+            <AppIcon name="logout" size={17} color="#DC2626" />
             <Text style={styles.logoutText}>Logout</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -188,8 +223,8 @@ const styles = StyleSheet.create({
   profileInfo: {
     fontSize: 14,
     color: 'rgba(255,255,255,0.8)',
-    marginTop: 2,
   },
+  profileInfoRow: { marginTop: 3 },
   menuContainer: {
     padding: 16,
   },

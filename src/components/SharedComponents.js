@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS } from '../styles/colors';
+import AppIcon from './AppIcon';
 
 // Loading spinner
 export const LoadingSpinner = ({ size = 'large', color = COLORS.primary }) => (
@@ -16,9 +17,9 @@ export const LoadingSpinner = ({ size = 'large', color = COLORS.primary }) => (
 );
 
 // Empty state
-export const EmptyState = ({ icon = '📋', title, message, actionLabel, onAction }) => (
+export const EmptyState = ({ icon = 'clipboard', title, message, actionLabel, onAction }) => (
   <View style={styles.emptyContainer}>
-    <Text style={styles.emptyIcon}>{icon}</Text>
+    <AppIcon name={icon} size={52} color={COLORS.gray300} style={styles.emptyIcon} />
     <Text style={styles.emptyTitle}>{title}</Text>
     {message && <Text style={styles.emptyMessage}>{message}</Text>}
     {actionLabel && onAction && (
@@ -90,7 +91,6 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyIcon: {
-    fontSize: 48,
     marginBottom: 12,
   },
   emptyTitle: {

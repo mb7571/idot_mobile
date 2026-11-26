@@ -12,6 +12,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { transporterAPI } from '../../api';
 import { StatusBadge, LoadingSpinner } from '../../components/SharedComponents';
 import { APP_DOWNLOAD_LINK } from '../../config/api';
@@ -108,7 +109,7 @@ const TransporterMyProfileScreen = ({ navigation }) => {
   const sections = [
     {
       title: 'Business Information',
-      icon: '🏢',
+      icon: 'building',
       rows: [
         { label: 'Business Name', value: profile.business_name },
         { label: 'Business Type', value: profile.business_type?.name },
@@ -118,7 +119,7 @@ const TransporterMyProfileScreen = ({ navigation }) => {
     },
     {
       title: 'Contact Details',
-      icon: '📞',
+      icon: 'phone',
       rows: [
         { label: 'Mobile (login)', value: profile.mobile, locked: true },
         { label: 'Email', value: profile.email },
@@ -126,7 +127,7 @@ const TransporterMyProfileScreen = ({ navigation }) => {
     },
     {
       title: 'Business Location',
-      icon: '📍',
+      icon: 'location',
       rows: [
         { label: 'Address', value: profile.business_location_address },
         { label: 'City', value: profile.business_city },
@@ -177,7 +178,7 @@ const TransporterMyProfileScreen = ({ navigation }) => {
             return (
               <View key={si} style={styles.card}>
                 <View style={styles.cardHeader}>
-                  <Text style={styles.cardIcon}>{section.icon}</Text>
+                  <AppIcon name={section.icon} size={15} color={COLORS.primary} />
                   <Text style={styles.cardTitle}>{section.title}</Text>
                 </View>
                 {rows.map((row, ri) => (
@@ -185,10 +186,12 @@ const TransporterMyProfileScreen = ({ navigation }) => {
                     key={ri}
                     style={[styles.infoRow, ri === rows.length - 1 && styles.infoRowLast]}
                   >
-                    <Text style={styles.infoLabel}>
-                      {row.label}
-                      {row.locked && ' 🔒'}
-                    </Text>
+                    <View style={styles.infoLabelRow}>
+                      <Text style={styles.infoLabel}>{row.label}</Text>
+                      {row.locked && (
+                        <AppIcon name="lock" size={11} color={COLORS.textSecondary} />
+                      )}
+                    </View>
                     <Text style={styles.infoValue}>{row.value}</Text>
                   </View>
                 ))}
@@ -211,7 +214,10 @@ const TransporterMyProfileScreen = ({ navigation }) => {
                 end={{ x: 1, y: 0 }}
                 style={styles.editBtnGradient}
               >
-                <Text style={styles.editBtnText}>✏️ Edit Profile</Text>
+                <View style={styles.editBtnRow}>
+                  <AppIcon name="pencil" size={15} color={COLORS.white} />
+                  <Text style={styles.editBtnText}>Edit Profile</Text>
+                </View>
               </LinearGradient>
             </TouchableOpacity>
 
@@ -220,14 +226,20 @@ const TransporterMyProfileScreen = ({ navigation }) => {
               onPress={shareProfile}
               activeOpacity={0.8}
             >
-              <Text style={styles.shareBtnText}>📤 Share Profile</Text>
+              <View style={styles.shareBtnRow}>
+                <AppIcon name="send" size={15} color={COLORS.primary} />
+                <Text style={styles.shareBtnText}>Share Profile</Text>
+              </View>
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.lockNote}>
-            🔒 Mobile number is your login identity and cannot be changed. Contact support for
-            help.
-          </Text>
+          <View style={[styles.lockNoteRow, styles.lockNote]}>
+            <AppIcon name="lock" size={12} color={COLORS.textSecondary} />
+            <Text style={styles.lockNoteText}>
+              Mobile number is your login identity and cannot be changed. Contact support for
+              help.
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -236,6 +248,34 @@ const TransporterMyProfileScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F0F4F8' },
+  infoLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  editBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  shareBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  lockNoteRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  lockNoteText: {
+    flex: 1,
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: COLORS.textSecondary,
+  },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyText: { fontSize: 15, color: COLORS.textSecondary },
 

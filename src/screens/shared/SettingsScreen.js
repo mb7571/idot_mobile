@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon, { IconLabel } from '../../components/AppIcon';
 import { useAuth } from '../../context/AuthContext';
 
 const SettingsScreen = ({ navigation }) => {
@@ -24,49 +25,56 @@ const SettingsScreen = ({ navigation }) => {
 
   const menuItems = [
     {
-      icon: '⭐',
+      icon: 'chart',
+      title: 'Dashboard',
+      subtitle: 'Overview, stats & quick actions',
+      screen: 'Dashboard',
+      color: '#2563EB',
+    },
+    {
+      icon: 'star',
       title: 'My Subscription',
       subtitle: 'Current plan, payments & invoices',
       screen: 'Subscription',
       color: '#7C3AED',
     },
     {
-      icon: '👤',
+      icon: 'person',
       title: 'Edit Profile',
       subtitle: 'Update your personal information',
       screen: 'EditProfile',
       color: '#3B82F6',
     },
     {
-      icon: 'ℹ️',
+      icon: 'info',
       title: 'About Us',
       subtitle: 'Learn about iDOT',
       onPress: () => navigation.navigate('Content', { type: 'about_us' }),
       color: '#0EA5E9',
     },
     {
-      icon: '❓',
+      icon: 'help',
       title: 'FAQ',
       subtitle: 'Frequently asked questions',
       onPress: () => navigation.navigate('Content', { type: 'faq' }),
       color: '#14B8A6',
     },
     {
-      icon: '📜',
+      icon: 'document',
       title: 'Terms & Conditions',
       subtitle: 'Customer terms',
       onPress: () => navigation.navigate('Content', { type: 'customer_terms' }),
       color: '#8B5CF6',
     },
     {
-      icon: '🔒',
+      icon: 'lock',
       title: 'Privacy Policy',
       subtitle: 'Read our privacy policy',
       onPress: () => navigation.navigate('Content', { type: 'privacy_policy' }),
       color: '#6366F1',
     },
     {
-      icon: '📞',
+      icon: 'phone',
       title: 'Help & Contact',
       subtitle: 'Get support',
       onPress: () => navigation.navigate('Content', { type: 'contact' }),
@@ -95,10 +103,26 @@ const SettingsScreen = ({ navigation }) => {
             <Text style={styles.roleText}>Customer</Text>
           </View>
           {user?.mobile && (
-            <Text style={styles.profileInfo}>📱 {user.mobile}</Text>
+            <IconLabel
+              icon="mobile"
+              size={12}
+              color="rgba(255,255,255,0.85)"
+              style={styles.profileInfoRow}
+              textStyle={styles.profileInfo}
+            >
+              {user.mobile}
+            </IconLabel>
           )}
           {user?.email && (
-            <Text style={styles.profileInfo}>📧 {user.email}</Text>
+            <IconLabel
+              icon="email"
+              size={12}
+              color="rgba(255,255,255,0.85)"
+              style={styles.profileInfoRow}
+              textStyle={styles.profileInfo}
+            >
+              {user.email}
+            </IconLabel>
           )}
         </View>
       </LinearGradient>
@@ -113,7 +137,7 @@ const SettingsScreen = ({ navigation }) => {
             activeOpacity={0.7}
           >
             <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
-              <Text style={styles.menuIconText}>{item.icon}</Text>
+              <AppIcon name={item.icon} size={19} color={item.color} />
             </View>
             <View style={styles.menuInfo}>
               <Text style={styles.menuTitle}>{item.title}</Text>
@@ -131,7 +155,7 @@ const SettingsScreen = ({ navigation }) => {
             end={{ x: 1, y: 0 }}
             style={styles.logoutGradient}
           >
-            <Text style={styles.logoutIcon}>🚪</Text>
+            <AppIcon name="logout" size={17} color="#DC2626" />
             <Text style={styles.logoutText}>Logout</Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -206,8 +230,8 @@ const styles = StyleSheet.create({
   profileInfo: {
     fontSize: 14,
     color: 'rgba(255,255,255,0.8)',
-    marginTop: 2,
   },
+  profileInfoRow: { marginTop: 3 },
   menuContainer: {
     padding: 16,
   },
@@ -231,9 +255,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
-  },
-  menuIconText: {
-    fontSize: 20,
   },
   menuInfo: {
     flex: 1,
@@ -265,9 +286,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 16,
     gap: 8,
-  },
-  logoutIcon: {
-    fontSize: 18,
   },
   logoutText: {
     fontSize: 16,

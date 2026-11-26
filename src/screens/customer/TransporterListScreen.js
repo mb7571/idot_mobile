@@ -14,6 +14,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { transporterAPI } from '../../api';
 import { StatusBadge, EmptyState } from '../../components/SharedComponents';
 import { getStatusInfo, getLogoUrl } from '../../utils/helpers';
@@ -205,14 +206,20 @@ const TransporterListScreen = ({ route, navigation }) => {
         {routeMatch && (
           <View style={styles.routeMatchRow}>
             <View style={styles.routeChipFrom}>
-              <Text style={styles.routeChipLabel}>🟢 FROM</Text>
+              <View style={styles.routeChipLabelRow}>
+                <AppIcon name="online" size={7} color="#10B981" />
+                <Text style={styles.routeChipLabel}>FROM</Text>
+              </View>
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {routeMatch.from || '—'}
               </Text>
             </View>
             <Text style={styles.routeArrow}>→</Text>
             <View style={styles.routeChipTo}>
-              <Text style={styles.routeChipLabel}>🔴 TO</Text>
+              <View style={styles.routeChipLabelRow}>
+                <AppIcon name="offline" size={7} color="#EF4444" />
+                <Text style={styles.routeChipLabel}>TO</Text>
+              </View>
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {routeMatch.to || '—'}
               </Text>
@@ -224,7 +231,7 @@ const TransporterListScreen = ({ route, navigation }) => {
         <View style={styles.cardDetails}>
           {vehicleTypes && (
             <View style={[styles.detailChip, { backgroundColor: '#EFF6FF' }]}>
-              <Text style={styles.detailChipIcon}>🚛</Text>
+              <AppIcon name="truck" size={12} color="#1D4ED8" />
               <Text style={[styles.detailChipText, { color: '#1D4ED8' }]} numberOfLines={1}>
                 {vehicleTypes}
               </Text>
@@ -232,7 +239,7 @@ const TransporterListScreen = ({ route, navigation }) => {
           )}
           {item.contact_person_name && (
             <View style={[styles.detailChip, { backgroundColor: '#F0FDF4' }]}>
-              <Text style={styles.detailChipIcon}>👤</Text>
+              <AppIcon name="person" size={12} color="#166534" />
               <Text style={[styles.detailChipText, { color: '#166534' }]} numberOfLines={1}>
                 {item.contact_person_name}
               </Text>
@@ -240,13 +247,13 @@ const TransporterListScreen = ({ route, navigation }) => {
           )}
           {item.mobile && (
             <View style={[styles.detailChip, { backgroundColor: '#FDF4FF' }]}>
-              <Text style={styles.detailChipIcon}>📱</Text>
+              <AppIcon name="mobile" size={12} color="#86198F" />
               <Text style={[styles.detailChipText, { color: '#86198F' }]}>{item.mobile}</Text>
             </View>
           )}
           {(item.business_location_address || item.business_city) && (
             <View style={[styles.detailChip, { backgroundColor: '#FFF7ED' }]}>
-              <Text style={styles.detailChipIcon}>📍</Text>
+              <AppIcon name="location" size={12} color="#9A3412" />
               <Text style={[styles.detailChipText, { color: '#9A3412' }]} numberOfLines={1}>
                 {[item.business_location_address, item.business_city]
                   .filter(Boolean)
@@ -281,7 +288,7 @@ const TransporterListScreen = ({ route, navigation }) => {
       {/* Gradient search bar */}
       <LinearGradient colors={['#2563EB', '#1E40AF']} style={styles.topBar}>
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <AppIcon name="search" size={16} color="rgba(255,255,255,0.85)" />
           <TextInput
             style={styles.searchInput}
             placeholder={`Search by ${activeFieldLabel.toLowerCase()}...`}
@@ -291,7 +298,7 @@ const TransporterListScreen = ({ route, navigation }) => {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Text style={styles.clearSearch}>✕</Text>
+              <AppIcon name="close" size={16} color="rgba(255,255,255,0.85)" />
             </TouchableOpacity>
           )}
         </View>
@@ -401,7 +408,7 @@ const TransporterListScreen = ({ route, navigation }) => {
           }
           ListEmptyComponent={
             <EmptyState
-              icon="🔍"
+              icon="search"
               title="No Transporters Found"
               message={
                 isAllView
@@ -418,6 +425,11 @@ const TransporterListScreen = ({ route, navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F0F4F8' },
+  routeChipLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   topBar: {
     paddingTop: 12,
     paddingBottom: 14,

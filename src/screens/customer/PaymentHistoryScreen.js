@@ -10,6 +10,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { subscriptionAPI } from '../../api';
 import { getApiBaseUrl, getApiHost } from '../../config/api';
 import { getExternalBrowserHost } from '../../config/apiHost';
@@ -91,7 +92,7 @@ const PaymentHistoryScreen = ({ navigation }) => {
         </Text>
         <View style={[styles.statusPill, { backgroundColor: statusColor(item.status) + '18' }]}>
           <Text style={[styles.statusText, { color: statusColor(item.status) }]}>
-            {item.status === 'active' ? '✓ Active' : item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+            {item.status === 'active' ? 'Active' : item.status.charAt(0).toUpperCase() + item.status.slice(1)}
           </Text>
         </View>
       </View>
@@ -115,7 +116,10 @@ const PaymentHistoryScreen = ({ navigation }) => {
           end={{ x: 1, y: 0 }}
           style={styles.invoiceBtnGradient}
         >
-          <Text style={styles.invoiceBtnText}>🧾 Download Invoice</Text>
+          <View style={styles.invoiceRow}>
+            <AppIcon name="receipt" size={14} color={COLORS.white} />
+            <Text style={styles.invoiceBtnText}>Download Invoice</Text>
+          </View>
         </LinearGradient>
       </TouchableOpacity>
     </View>
@@ -131,7 +135,7 @@ const PaymentHistoryScreen = ({ navigation }) => {
         ListEmptyComponent={
           !loading ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyEmoji}>🧾</Text>
+              <AppIcon name="receipt" size={44} color={COLORS.gray300} style={styles.emptyEmoji} />
               <Text style={styles.emptyTitle}>No payments yet</Text>
               <Text style={styles.emptyText}>
                 You haven't purchased a plan yet. Browse available plans to unlock transporter search.
@@ -151,6 +155,12 @@ const PaymentHistoryScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  invoiceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
   container: { flex: 1, backgroundColor: COLORS.background },
   list: { padding: 16, paddingBottom: 32 },
 

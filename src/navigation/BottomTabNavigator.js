@@ -2,9 +2,10 @@ import React from 'react';
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { COLORS } from '../styles/colors';
+import AppIcon from '../components/AppIcon';
 
 // Customer screens
-import HomeScreen from '../screens/customer/HomeScreen';
+import TransportersHomeScreen from '../screens/shared/TransportersHomeScreen';
 import TransporterSearchScreen from '../screens/customer/TransporterSearchScreen';
 import FavoritesScreen from '../screens/customer/FavoritesScreen';
 import MyRequestsScreen from '../screens/customer/MyRequestsScreen';
@@ -12,12 +13,29 @@ import SettingsScreen from '../screens/shared/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
 
-const TabIcon = ({ icon, label, focused }) => (
+const TabIcon = ({ name, label, focused }) => (
   <View style={styles.tabIconContainer}>
-    <Text style={[styles.tabIcon, focused && styles.tabIconActive]}>{icon}</Text>
+    <AppIcon
+      name={name}
+      size={22}
+      color={focused ? COLORS.primary : COLORS.gray400}
+    />
     <Text style={[styles.tabLabel, focused && styles.tabLabelActive]}>{label}</Text>
   </View>
 );
+
+// Header look shared with the stack screens, so a screen opened from the
+// footer tabs looks the same as the same screen opened from Home.
+const tabHeaderOptions = {
+  headerShown: true,
+  headerStyle: {
+    backgroundColor: '#2563EB',
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  headerTintColor: '#FFFFFF',
+  headerTitleStyle: { fontWeight: '600', fontSize: 17 },
+};
 
 const CustomerTabNavigator = () => (
   <Tab.Navigator
@@ -31,44 +49,49 @@ const CustomerTabNavigator = () => (
   >
     <Tab.Screen
       name="HomeTab"
-      component={HomeScreen}
+      component={TransportersHomeScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="🏠" label="Home" focused={focused} />,
+        tabBarIcon: ({ focused }) => <TabIcon name="home" label="Home" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="SearchTab"
       component={TransporterSearchScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="🔍" label="Search" focused={focused} />,
+        ...tabHeaderOptions,
+        title: 'Search Transporters',
+        tabBarIcon: ({ focused }) => <TabIcon name="search" label="Search" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="FavoritesTab"
       component={FavoritesScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="⭐" label="Favorites" focused={focused} />,
+        ...tabHeaderOptions,
+        title: 'My Favorites',
+        tabBarIcon: ({ focused }) => <TabIcon name="star" label="Favorites" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="RequestsTab"
       component={MyRequestsScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="📋" label="Requests" focused={focused} />,
+        ...tabHeaderOptions,
+        title: 'My Requests',
+        tabBarIcon: ({ focused }) => <TabIcon name="clipboard" label="Requests" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="SettingsTab"
       component={SettingsScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="⚙️" label="Settings" focused={focused} />,
+        tabBarIcon: ({ focused }) => <TabIcon name="settings" label="Settings" focused={focused} />,
       }}
     />
   </Tab.Navigator>
 );
 
 // Transporter tab navigator
-import TransporterDashboardScreen from '../screens/transporter/TransporterDashboardScreen';
 import IncomingRequestsScreen from '../screens/transporter/IncomingRequestsScreen';
 import MyFleetScreen from '../screens/transporter/MyFleetScreen';
 import TransporterSettingsScreen from '../screens/transporter/TransporterSettingsScreen';
@@ -84,31 +107,35 @@ const TransporterTabNavigator = () => (
     }}
   >
     <Tab.Screen
-      name="DashboardTab"
-      component={TransporterDashboardScreen}
+      name="HomeTab"
+      component={TransportersHomeScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="🏠" label="Home" focused={focused} />,
+        tabBarIcon: ({ focused }) => <TabIcon name="home" label="Home" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="IncomingTab"
       component={IncomingRequestsScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="📥" label="Requests" focused={focused} />,
+        ...tabHeaderOptions,
+        title: 'Incoming Requests',
+        tabBarIcon: ({ focused }) => <TabIcon name="inbox" label="Requests" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="FleetTab"
       component={MyFleetScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="🚛" label="Services" focused={focused} />,
+        ...tabHeaderOptions,
+        title: 'My Fleet Services',
+        tabBarIcon: ({ focused }) => <TabIcon name="truck" label="Services" focused={focused} />,
       }}
     />
     <Tab.Screen
       name="TransporterSettingsTab"
       component={TransporterSettingsScreen}
       options={{
-        tabBarIcon: ({ focused }) => <TabIcon icon="⚙️" label="Settings" focused={focused} />,
+        tabBarIcon: ({ focused }) => <TabIcon name="settings" label="Settings" focused={focused} />,
       }}
     />
   </Tab.Navigator>
@@ -131,13 +158,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-  },
-  tabIcon: {
-    fontSize: 22,
-    opacity: 0.5,
-  },
-  tabIconActive: {
-    opacity: 1,
   },
   tabLabel: {
     fontSize: 10,

@@ -11,13 +11,14 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { useAuth } from '../../context/AuthContext';
 import { checkLowSearches } from '../../utils/lowSearchWarn';
 import { favoriteAPI, serviceRequestAPI, notificationAPI, subscriptionAPI } from '../../api';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-const HomeScreen = ({ navigation }) => {
+const DashboardScreen = ({ navigation }) => {
   const { user } = useAuth();
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState({ favorites: 0, requests: 0, unread: 0 });
@@ -72,7 +73,7 @@ const HomeScreen = ({ navigation }) => {
 
   const quickActions = [
     {
-      icon: '🔍',
+      icon: 'search',
       title: 'Search Transporters',
       subtitle: 'Find transporters near you',
       screen: 'TransporterSearch',
@@ -80,7 +81,7 @@ const HomeScreen = ({ navigation }) => {
       bgColor: '#EFF6FF',
     },
     {
-      icon: '⭐',
+      icon: 'star',
       title: 'My Favorites',
       subtitle: `${stats.favorites} saved`,
       screen: 'Favorites',
@@ -88,7 +89,7 @@ const HomeScreen = ({ navigation }) => {
       bgColor: '#FFFBEB',
     },
     {
-      icon: '📋',
+      icon: 'clipboard',
       title: 'My Requests',
       subtitle: `${stats.requests} total`,
       screen: 'MyRequests',
@@ -96,7 +97,7 @@ const HomeScreen = ({ navigation }) => {
       bgColor: '#ECFDF5',
     },
     {
-      icon: '🔔',
+      icon: 'bell',
       title: 'Notifications',
       subtitle: stats.unread > 0 ? `${stats.unread} new` : 'All read',
       screen: 'Notifications',
@@ -116,7 +117,7 @@ const HomeScreen = ({ navigation }) => {
         <View style={styles.headerContent}>
           <View style={styles.headerTop}>
             <View>
-              <Text style={styles.greeting}>Hello, {user?.name?.split(' ')[0] || 'User'} 👋</Text>
+              <Text style={styles.greeting}>Hello, {user?.name?.split(' ')[0] || 'User'}</Text>
               <Text style={styles.headerSubtitle}>What do you need today?</Text>
             </View>
             <TouchableOpacity
@@ -134,7 +135,7 @@ const HomeScreen = ({ navigation }) => {
             style={styles.searchBar}              onPress={() => navigation.navigate('TransporterSearch')}
             activeOpacity={0.7}
           >
-            <Text style={styles.searchIcon}>🔍</Text>
+            <AppIcon name="search" size={18} color={COLORS.primary} />
             <Text style={styles.searchPlaceholder}>Search transporters...</Text>
             <View style={styles.searchBadge}>
               <Text style={styles.searchBadgeText}>GO</Text>
@@ -147,7 +148,7 @@ const HomeScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('TransporterList')}
             activeOpacity={0.7}
           >
-            <Text style={styles.viewAllIcon}>👥</Text>
+            <AppIcon name="people" size={16} color={COLORS.white} />
             <Text style={styles.viewAllText}>See All Transporters</Text>
             <Text style={styles.viewAllArrow}>→</Text>
           </TouchableOpacity>
@@ -167,13 +168,17 @@ const HomeScreen = ({ navigation }) => {
           activeOpacity={0.8}
           onPress={() => navigation.navigate('Subscription')}
         >
-          <Text style={styles.subBannerIcon}>
-            {!subscription.has_subscription
-              ? (subscription.free_plan_available ? '🎁' : '⭐')
-              : subscription.can_search
-              ? (subscription.subscription?.is_unlimited ? '♾️' : '⭐')
-              : '🔒'}
-          </Text>
+          <AppIcon
+            name={
+              !subscription.has_subscription
+                ? (subscription.free_plan_available ? 'gift' : 'star')
+                : subscription.can_search
+                ? (subscription.subscription?.is_unlimited ? 'infinity' : 'star')
+                : 'lock'
+            }
+            size={22}
+            color={COLORS.primary}
+          />
           <View style={{ flex: 1 }}>
             <Text style={styles.subBannerTitle}>
               {!subscription.has_subscription
@@ -203,12 +208,12 @@ const HomeScreen = ({ navigation }) => {
       {/* Stats Cards */}
       <View style={styles.statsRow}>
         {[
-          { label: 'Favorites', value: stats.favorites, icon: '⭐', color: '#F59E0B' },
-          { label: 'Requests', value: stats.requests, icon: '📋', color: '#10B981' },
-          { label: 'Unread', value: stats.unread, icon: '🔔', color: '#EF4444' },
+          { label: 'Favorites', value: stats.favorites, icon: 'star', color: '#F59E0B' },
+          { label: 'Requests', value: stats.requests, icon: 'clipboard', color: '#10B981' },
+          { label: 'Unread', value: stats.unread, icon: 'bell', color: '#EF4444' },
         ].map((stat, index) => (
           <View key={index} style={[styles.statCard, { borderLeftColor: stat.color }]}>
-            <Text style={styles.statIcon}>{stat.icon}</Text>
+            <AppIcon name={stat.icon} size={19} color={stat.color} style={styles.statIcon} />
             <Text style={styles.statValue}>{stat.value}</Text>
             <Text style={styles.statLabel}>{stat.label}</Text>
           </View>
@@ -227,7 +232,7 @@ const HomeScreen = ({ navigation }) => {
               activeOpacity={0.7}
             >
               <View style={[styles.actionIconCircle, { backgroundColor: action.color + '20' }]}>
-                <Text style={styles.actionIcon}>{action.icon}</Text>
+                <AppIcon name={action.icon} size={22} color={action.color} />
               </View>
               <Text style={[styles.actionTitle, { color: action.color }]}>{action.title}</Text>
               <Text style={styles.actionSubtitle}>{action.subtitle}</Text>
@@ -246,7 +251,7 @@ const HomeScreen = ({ navigation }) => {
             style={styles.ctaCard}
           >
             <View style={styles.ctaContent}>
-              <Text style={styles.ctaIcon}>🚛</Text>
+              <AppIcon name="truck" size={32} color={COLORS.white} />
               <View style={styles.ctaTextContainer}>
                 <Text style={styles.ctaTitle}>Are you a Transporter?</Text>
                 <Text style={styles.ctaSubtitle}>
@@ -320,9 +325,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     gap: 10,
   },
-  searchIcon: {
-    fontSize: 18,
-  },
+
   searchPlaceholder: {
     flex: 1,
     fontSize: 15,
@@ -351,7 +354,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     gap: 8,
   },
-  viewAllIcon: { fontSize: 15 },
+
   viewAllText: {
     flex: 1,
     fontSize: 14,
@@ -385,7 +388,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#FDE68A',
   },
-  subBannerIcon: { fontSize: 24 },
+
   subBannerTitle: { fontSize: 14, fontWeight: '800', color: COLORS.text },
   subBannerSub: { fontSize: 12, color: COLORS.textSecondary, marginTop: 1 },
   subBannerArrow: { fontSize: 16, color: COLORS.placeholder, fontWeight: '700' },
@@ -410,7 +413,6 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   statIcon: {
-    fontSize: 20,
     marginBottom: 4,
   },
   statValue: {
@@ -457,9 +459,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  actionIcon: {
-    fontSize: 22,
-  },
+
   actionTitle: {
     fontSize: 14,
     fontWeight: '700',
@@ -479,9 +479,7 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 16,
   },
-  ctaIcon: {
-    fontSize: 36,
-  },
+
   ctaTextContainer: {
     flex: 1,
   },
@@ -509,4 +507,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default HomeScreen;
+export default DashboardScreen;

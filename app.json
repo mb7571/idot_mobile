@@ -11,6 +11,11 @@
     "android": {
       "package": "com.idotmobile",
       "versionCode": 4,
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCRkkY_IH_Is-BBwScEqAFDY0g-nMzzJbY"
+        }
+      },
       "adaptiveIcon": {
         "foregroundImage": "./android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
         "backgroundImage": "./android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png"

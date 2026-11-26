@@ -13,19 +13,25 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { transporterAPI, favoriteAPI } from '../../api';
 import { APP_DOWNLOAD_LINK } from '../../config/api';
 import { StatusBadge, LoadingSpinner } from '../../components/SharedComponents';
 import ServiceAreaMap from '../../components/ServiceAreaMap';
 import { getStatusInfo, getLogoUrl } from '../../utils/helpers';
+import { useAuth } from '../../context/AuthContext';
 
 const TransporterProfileScreen = ({ route, navigation }) => {
   const { transporterId } = route.params;
+  const { user } = useAuth();
   const [transporter, setTransporter] = useState(null);
   const [isFavorite, setIsFavorite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingFavorite, setLoadingFavorite] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
   const [mapModalVisible, setMapModalVisible] = useState(false);
+
+  const plansScreen = user?.role === 'transporter' ? 'TransporterSubscription' : 'Subscription';
 
   useEffect(() => {
     loadProfile();
@@ -47,6 +53,53 @@ const TransporterProfileScreen = ({ route, navigation }) => {
       Alert.alert('Error', 'Failed to load transporter profile.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  /**
+   * Unlock this transporter's contact details.
+   * The first unlock spends one search credit; every visit after that is free.
+   */
+  const unlockContact = async () => {
+    if (unlocking) return;
+    setUnlocking(true);
+    try {
+      const res = await transporterAPI.unlockContact(transporterId);
+      const data = res.data?.data || {};
+
+      setTransporter((prev) => ({
+        ...prev,
+        mobile: data.mobile ?? prev?.mobile,
+        email: data.email ?? prev?.email,
+        contact_person_name: data.contact_person_name ?? prev?.contact_person_name,
+        is_contact_unlocked: true,
+      }));
+
+      const sub = res.data?.subscription?.subscription;
+      const leftText = !sub
+        ? ''
+        : sub.is_unlimited
+          ? ' Your plan has unlimited unlocks.'
+          : ` ${sub.remaining_searches} unlock${sub.remaining_searches === 1 ? '' : 's'} left.`;
+
+      Alert.alert(
+        '✅ Contact Unlocked',
+        `You can call or WhatsApp this transporter anytime from now on.${leftText}`,
+      );
+    } catch (error) {
+      const code = error.response?.data?.error_code;
+      const msg = error.response?.data?.message || 'Could not unlock contact details.';
+
+      if (code === 'SUBSCRIPTION_REQUIRED') {
+        Alert.alert('🔒 Unlock Needs a Plan', msg, [
+          { text: 'Maybe Later', style: 'cancel' },
+          { text: 'View Plans ⭐', onPress: () => navigation.navigate(plansScreen) },
+        ]);
+      } else {
+        Alert.alert('Error', msg);
+      }
+    } finally {
+      setUnlocking(false);
     }
   };
 
@@ -86,7 +139,7 @@ const TransporterProfileScreen = ({ route, navigation }) => {
       '',
       `🏢 ${transporter.business_name || 'Transporter'}`,
     ];
-    if (transporter.contact_person_name) {
+    if (transporter.contact_person_name && transporter.is_contact_unlocked) {
       lines.push(`👤 Contact: ${transporter.contact_person_name}`);
     }
     if (transporter.business_location_address) {
@@ -95,7 +148,8 @@ const TransporterProfileScreen = ({ route, navigation }) => {
     if (transporter.business_city) {
       lines.push(`🏙️ City: ${transporter.business_city}`);
     }
-    if (transporter.mobile) {
+    // Never leak a locked contact number through the share sheet
+    if (transporter.mobile && transporter.is_contact_unlocked) {
       lines.push(`📱 Mobile: ${transporter.mobile}`);
     }
     lines.push('', '📲 Download the iDOT app:', APP_DOWNLOAD_LINK);
@@ -142,7 +196,7 @@ const TransporterProfileScreen = ({ route, navigation }) => {
   const radiusOption = transporter.radius_option;
   // Count only ACTIVE fleet entries — matches what the transporter actually operates
   const fleetCount = (transporter.fleet || []).filter((f) => f.is_active).length;
-  const hasContact = transporter.mobile || transporter.email;
+  const contactUnlocked = !!transporter.is_contact_unlocked;
 
   const openDialer = () => {
     if (!transporter.mobile) return;
@@ -151,23 +205,48 @@ const TransporterProfileScreen = ({ route, navigation }) => {
     );
   };
 
-  const openEmail = () => {
-    if (!transporter.email) return;
-    Linking.openURL(`mailto:${transporter.email}`).catch(() =>
-      Alert.alert('Error', 'Could not open the mail app.'),
+  // WhatsApp deep link → transporter's number with a ready-made enquiry
+  const WHATSAPP_NUMBER = (mobile) => {
+    const digits = String(mobile || '').replace(/\D/g, '');
+    // Local 10-digit Indian numbers need the 91 country code
+    return digits.length === 10 ? `91${digits}` : digits.replace(/^0+/, '');
+  };
+
+  const openWhatsApp = async () => {
+    if (!transporter.mobile) return;
+
+    const phone = WHATSAPP_NUMBER(transporter.mobile);
+    const text = encodeURIComponent(
+      `Hello ${transporter.business_name || 'Transporter'}, I found your transport service on iDOT. ` +
+        'I would like to enquire about booking a vehicle. Please share your availability and rates.',
+    );
+    const appUrl = `whatsapp://send?phone=${phone}&text=${text}`;
+
+    try {
+      const canOpen = await Linking.canOpenURL(appUrl);
+      if (canOpen) {
+        await Linking.openURL(appUrl);
+        return;
+      }
+    } catch (e) {
+      // Fall through to the wa.me web link below
+    }
+
+    Linking.openURL(`https://wa.me/${phone}?text=${text}`).catch(() =>
+      Alert.alert('Error', 'Could not open WhatsApp.'),
     );
   };
 
   const stats = [
-    { icon: '🚛', value: fleetCount, label: fleetCount === 1 ? 'Vehicle' : 'Vehicles' },
-    { icon: '📍', value: serviceLocations.from ? serviceLocations.from.split(',').length : 0, label: 'Origin Cities' },
-    { icon: '🏁', value: serviceLocations.to ? serviceLocations.to.split(',').length : 0, label: 'Destination Cities' },
+    { icon: 'truck', value: fleetCount, label: fleetCount === 1 ? 'Vehicle' : 'Vehicles' },
+    { icon: 'location', value: serviceLocations.from ? serviceLocations.from.split(',').length : 0, label: 'Origin Cities' },
+    { icon: 'flag', value: serviceLocations.to ? serviceLocations.to.split(',').length : 0, label: 'Destination Cities' },
   ];
 
   const infoSections = [
     {
       title: 'Business Information',
-      icon: '🏢',
+      icon: 'building',
       items: [
         { label: 'Business Name', value: transporter.business_name },
         { label: 'Business Type', value: transporter.business_type?.name },
@@ -176,16 +255,23 @@ const TransporterProfileScreen = ({ route, navigation }) => {
     },
     {
       title: 'Contact Details',
-      icon: '📞',
-      items: [
-        { label: 'Contact Person', value: transporter.contact_person_name },
-        { label: 'Mobile', value: transporter.mobile },
-        { label: 'Email', value: transporter.email },
-      ],
+      icon: 'phone',
+      items: contactUnlocked
+        ? [
+            { label: 'Contact Person', value: transporter.contact_person_name },
+            { label: 'Mobile', value: transporter.mobile },
+            { label: 'Email', value: transporter.email },
+          ]
+        : [
+            {
+              label: 'Contact Person · Mobile · Email',
+              value: 'Locked — unlock to view',
+            },
+          ],
     },
     {
       title: 'Location',
-      icon: '📍',
+      icon: 'location',
       items: [
         { label: 'Address', value: transporter.business_location_address },
         { label: 'City', value: transporter.business_city },
@@ -194,7 +280,7 @@ const TransporterProfileScreen = ({ route, navigation }) => {
     },
     {
       title: 'Service Details',
-      icon: '🚛',
+      icon: 'truck',
       items: [
         { label: 'Vehicle Types', value: vehicleTypeNames },
         { label: 'Service From', value: serviceLocations.from || transporter.service_location_address },
@@ -246,14 +332,15 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                 disabled={loadingFavorite}
                 activeOpacity={0.7}
               >
-                <Text
-                  style={[
-                    styles.favoriteIcon,
-                    isFavorite && styles.favoriteIconActive,
-                  ]}
-                >
-                  {loadingFavorite ? '⏳' : isFavorite ? '★' : '☆'}
-                </Text>
+                {loadingFavorite ? (
+                  <AppIcon name="clock" size={20} color={COLORS.gray400} />
+                ) : (
+                  <AppIcon
+                    name={isFavorite ? 'star' : 'starOutline'}
+                    size={20}
+                    color={isFavorite ? '#F59E0B' : COLORS.gray400}
+                  />
+                )}
                 <View>
                   <Text
                     style={[
@@ -279,7 +366,7 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                 onPress={shareTransporter}
                 activeOpacity={0.7}
               >
-                <Text style={styles.shareIcon}>📤</Text>
+                <AppIcon name="send" size={15} color={COLORS.white} />
                 <Text style={styles.shareText}>Share</Text>
               </TouchableOpacity>
             </View>
@@ -290,38 +377,44 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                   key={i}
                   style={[styles.statItem, i > 0 && styles.statItemBordered]}
                 >
-                  <Text style={styles.statIcon}>{s.icon}</Text>
+                  <AppIcon name={s.icon} size={16} color="rgba(255,255,255,0.9)" />
                   <Text style={styles.statValue}>{s.value}</Text>
                   <Text style={styles.statLabel}>{s.label}</Text>
                 </View>
               ))}
             </View>
 
-            {/* Quick contact actions */}
-            {hasContact && (
-              <View style={styles.quickActions}>
-                {transporter.mobile && (
-                  <TouchableOpacity
-                    style={styles.quickActionBtn}
-                    onPress={openDialer}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.quickActionIcon}>📞</Text>
-                    <Text style={styles.quickActionText}>Call</Text>
-                  </TouchableOpacity>
-                )}
-                {transporter.email && (
-                  <TouchableOpacity
-                    style={styles.quickActionBtn}
-                    onPress={openEmail}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={styles.quickActionIcon}>✉️</Text>
-                    <Text style={styles.quickActionText}>Email</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            )}
+            {/* Quick contact actions — locked until the contact is unlocked */}
+            <View style={styles.quickActions}>
+              <TouchableOpacity
+                style={[styles.quickActionBtn, !contactUnlocked && styles.quickActionBtnLocked]}
+                onPress={contactUnlocked ? openDialer : unlockContact}
+                activeOpacity={0.7}
+              >
+                <AppIcon
+                  name={contactUnlocked ? 'phone' : 'lock'}
+                  size={16}
+                  color={COLORS.white}
+                />
+                <Text style={styles.quickActionText}>Call</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.quickActionBtn,
+                  styles.quickActionBtnWhatsApp,
+                  !contactUnlocked && styles.quickActionBtnLocked,
+                ]}
+                onPress={contactUnlocked ? openWhatsApp : unlockContact}
+                activeOpacity={0.7}
+              >
+                <AppIcon
+                  name={contactUnlocked ? 'message' : 'lock'}
+                  size={16}
+                  color={COLORS.white}
+                />
+                <Text style={styles.quickActionText}>WhatsApp</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </LinearGradient>
 
@@ -333,7 +426,7 @@ const TransporterProfileScreen = ({ route, navigation }) => {
             return (
               <View key={sIndex} style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionIcon}>{section.icon}</Text>
+                  <AppIcon name={section.icon} size={15} color={COLORS.primary} />
                   <Text style={styles.sectionTitle}>{section.title}</Text>
                 </View>
                 {validItems.map((item, iIndex) => (
@@ -349,6 +442,28 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                   </View>
                 ))}
 
+                {/* Unlock contact CTA (bottom of the Contact Details card) */}
+                {section.title === 'Contact Details' && !contactUnlocked && (
+                  <TouchableOpacity
+                    style={styles.unlockBtn}
+                    onPress={unlockContact}
+                    disabled={unlocking}
+                    activeOpacity={0.85}
+                  >
+                    <View style={styles.unlockRow}>
+                      {!unlocking && (
+                        <AppIcon name="unlock" size={14} color={COLORS.white} />
+                      )}
+                      <Text style={styles.unlockBtnText}>
+                        {unlocking ? 'Unlocking…' : 'Unlock Contact Details · 1 credit'}
+                      </Text>
+                    </View>
+                    <Text style={styles.unlockBtnSub}>
+                      One-time unlock — free to view anytime after this
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
                 {/* View Service Area Map button (bottom of Service Details card) */}
                 {section.title === 'Service Details' &&
                   (transporter.fleet || []).length > 0 && (
@@ -357,9 +472,12 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                       onPress={() => setMapModalVisible(true)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.mapViewBtnText}>
-                        🗺️ View Service Area Map
-                      </Text>
+                      <View style={styles.mapViewRow}>
+                        <AppIcon name="map" size={15} color={COLORS.primary} />
+                        <Text style={styles.mapViewBtnText}>
+                          View Service Area Map
+                        </Text>
+                      </View>
                     </TouchableOpacity>
                   )}
               </View>
@@ -384,7 +502,10 @@ const TransporterProfileScreen = ({ route, navigation }) => {
                 end={{ x: 1, y: 0 }}
                 style={styles.primaryBtnGradient}
               >
-                <Text style={styles.primaryBtnText}>📋 Submit Service Request</Text>
+                <View style={styles.primaryBtnRow}>
+                  <AppIcon name="send" size={15} color={COLORS.white} />
+                  <Text style={styles.primaryBtnText}>Submit Service Request</Text>
+                </View>
               </LinearGradient>
             </TouchableOpacity>
 
@@ -394,9 +515,16 @@ const TransporterProfileScreen = ({ route, navigation }) => {
               disabled={loadingFavorite}
               activeOpacity={0.8}
             >
-              <Text style={[styles.secondaryBtnText, isFavorite && styles.secondaryBtnTextActive]}>
-                {isFavorite ? '⭐ Remove from Favorites' : '☆ Add to Favorites'}
-              </Text>
+              <View style={styles.secondaryBtnRow}>
+                <AppIcon
+                  name={isFavorite ? 'star' : 'starOutline'}
+                  size={15}
+                  color={isFavorite ? '#DC2626' : COLORS.primary}
+                />
+                <Text style={[styles.secondaryBtnText, isFavorite && styles.secondaryBtnTextActive]}>
+                  {isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+                </Text>
+              </View>
             </TouchableOpacity>
           </View>
         </View>
@@ -416,9 +544,12 @@ const TransporterProfileScreen = ({ route, navigation }) => {
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={styles.mapModalCloseText}>✕</Text>
+              <AppIcon name="close" size={20} color={COLORS.text} />
             </TouchableOpacity>
-            <Text style={styles.mapModalTitle}>🗺️ Service Area</Text>
+            <View style={styles.mapModalTitleRow}>
+              <AppIcon name="map" size={16} color={COLORS.primary} />
+              <Text style={styles.mapModalTitle}>Service Area</Text>
+            </View>
             <View style={styles.mapModalCloseBtn} />
           </View>
           <View style={styles.mapModalBody}>
@@ -571,11 +702,38 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
   },
+  quickActionBtnWhatsApp: {
+    backgroundColor: 'rgba(37,211,102,0.25)',
+    borderColor: 'rgba(37,211,102,0.5)',
+  },
+  quickActionBtnLocked: {
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderStyle: 'dashed',
+  },
   quickActionIcon: { fontSize: 15 },
   quickActionText: {
     fontSize: 14,
     fontWeight: '700',
     color: COLORS.white,
+  },
+
+  // Unlock contact CTA
+  unlockBtn: {
+    marginTop: 14,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    alignItems: 'center',
+  },
+  unlockBtnText: { fontSize: 14, fontWeight: '800', color: COLORS.primaryDark },
+  unlockBtnSub: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: 3,
   },
 
   // Sections
@@ -683,6 +841,35 @@ const styles = StyleSheet.create({
   },
   mapModalCloseText: { fontSize: 16, fontWeight: '700', color: COLORS.text },
   mapModalTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text },
+  mapModalTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  unlockRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  mapViewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  primaryBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  secondaryBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
   mapModalBody: { flex: 1, padding: 16 },
 });
 

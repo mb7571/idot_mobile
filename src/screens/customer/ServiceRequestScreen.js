@@ -1,18 +1,21 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   ScrollView,
+  Image,
   Alert,
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
-import { serviceRequestAPI } from '../../api';
+import AppIcon from '../../components/AppIcon';
+import { serviceRequestAPI, settingsAPI } from '../../api';
 import LocationAutocomplete from '../../components/LocationAutocomplete';
 import CalendarPicker from '../../components/CalendarPicker';
+import { getLogoUrl } from '../../utils/helpers';
 
 const formatDisplayDate = (dateString) => {
   if (!dateString) return '';
@@ -36,6 +39,28 @@ const ServiceRequestScreen = ({ route, navigation }) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // "Pick on Map" is an admin-controlled feature switch, hidden by default
+  // (same switch as the Search Transporters screen).
+  const [mapPickerEnabled, setMapPickerEnabled] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await settingsAPI.getPublicSettings();
+        const value = res.data?.data?.search_map_picker_enabled;
+        setMapPickerEnabled(value === '1' || value === 1 || value === true);
+      } catch {
+        // Keep the safe default (map picker hidden)
+      }
+    })();
+  }, []);
+
+  // Switch origin and destination in one tap
+  const swapLocations = () => {
+    setFromLocation(toLocation);
+    setToLocation(fromLocation);
+  };
 
   // Vehicle types offered by THIS transporter only (from their fleet).
   // Falls back to an empty list if the fleet has no types — in that case
@@ -126,66 +151,145 @@ const ServiceRequestScreen = ({ route, navigation }) => {
 
         {/* Form card */}
         <View style={styles.formCard}>
-          {/* Route */}
+          {/* From Location with Google Places Autocomplete */}
           <LocationAutocomplete
-            label="📍 From Location (Pickup) *"
-            placeholder="Search pickup location..."
+            label="From Location (Origin)"
+            labelIcon="location"
+            placeholder="Search origin location..."
             onSelect={setFromLocation}
             value={fromLocation?.description}
+            showMapPicker={mapPickerEnabled}
           />
 
+          {/* Swap origin and destination */}
+          <View style={styles.swapRow}>
+            <View style={styles.swapLine} />
+            <TouchableOpacity
+              style={styles.swapBtn}
+              onPress={swapLocations}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.swapIcon}>⇅</Text>
+              <Text style={styles.swapText}>Swap</Text>
+            </TouchableOpacity>
+            <View style={styles.swapLine} />
+          </View>
+
+          {/* To Location with Google Places Autocomplete */}
           <LocationAutocomplete
-            label="🏁 To Location (Delivery) *"
-            placeholder="Search delivery location..."
+            label="To Location (Destination)"
+            labelIcon="flag"
+            placeholder="Search destination location..."
             onSelect={setToLocation}
             value={toLocation?.description}
+            showMapPicker={mapPickerEnabled}
           />
+
+          {/* Vehicle Type - grid of picture cards (this transporter's fleet only) */}
+          {transporterVehicleTypes.length > 0 && (
+            <View style={styles.inputGroup}>
+              <View style={styles.sectionHeadRow}>
+                <View style={styles.labelRow}>
+                  <AppIcon name="truck" size={15} color={COLORS.text} />
+                  <Text style={styles.label}>Vehicle Type</Text>
+                </View>
+                {selectedVehicleType ? (
+                  <TouchableOpacity
+                    onPress={() => setSelectedVehicleType(null)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={styles.sectionClear}>Clear</Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+
+              <View style={styles.vtGrid}>
+                {/* All Types tile */}
+                <TouchableOpacity
+                  style={styles.vtTile}
+                  onPress={() => setSelectedVehicleType(null)}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.vtCard, !selectedVehicleType && styles.vtCardActive]}>
+                    <View style={styles.vtMedia}>
+                      <AppIcon name="truck" size={26} color={COLORS.primaryDark} />
+                    </View>
+                    <Text
+                      numberOfLines={2}
+                      style={[
+                        styles.vtLabel,
+                        !selectedVehicleType && styles.vtLabelActive,
+                      ]}
+                    >
+                      All Types
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+
+                {transporterVehicleTypes.map((vt) => {
+                  const active = selectedVehicleType?.id === vt.id;
+                  // Prefer the server-built URL, fall back to the API host + path
+                  const imageUri = vt.image_url || getLogoUrl(vt.image);
+                  return (
+                    <TouchableOpacity
+                      key={vt.id}
+                      style={styles.vtTile}
+                      onPress={() => setSelectedVehicleType(active ? null : vt)}
+                      activeOpacity={0.8}
+                    >
+                      <View style={[styles.vtCard, active && styles.vtCardActive]}>
+                        <View style={styles.vtMedia}>
+                          {imageUri ? (
+                            <Image
+                              source={{ uri: imageUri }}
+                              style={styles.vtImage}
+                              resizeMode="contain"
+                            />
+                          ) : (
+                            <AppIcon name="truckFast" size={26} color={COLORS.primaryDark} />
+                          )}
+                        </View>
+                        <Text
+                          numberOfLines={2}
+                          style={[styles.vtLabel, active && styles.vtLabelActive]}
+                        >
+                          {vt.name}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          )}
 
           {/* Route preview */}
           {(fromLocation?.description || toLocation?.description) && (
             <View style={styles.routePreview}>
-              <Text style={styles.routePreviewText} numberOfLines={2}>
-                {fromLocation?.description || 'Pickup'}
-                {'  →  '}
-                {toLocation?.description || 'Delivery'}
-              </Text>
+              <View style={styles.routeLeg}>
+                <Text style={styles.routeLegLabel}>FROM</Text>
+                <Text style={styles.routeLegValue} numberOfLines={1}>
+                  {fromLocation?.description || 'Anywhere'}
+                </Text>
+              </View>
+              <Text style={styles.routeArrow}>→</Text>
+              <View style={styles.routeLeg}>
+                <Text style={styles.routeLegLabel}>TO</Text>
+                <Text style={styles.routeLegValue} numberOfLines={1}>
+                  {toLocation?.description || 'Anywhere'}
+                </Text>
+              </View>
             </View>
           )}
 
           <View style={styles.divider} />
 
-          {/* Vehicle type — only this transporter's vehicles */}
-          {transporterVehicleTypes.length > 0 && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>🚚 Vehicle Type</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipRow}
-                nestedScrollEnabled
-              >
-                {transporterVehicleTypes.map((vt) => {
-                  const active = selectedVehicleType?.id === vt.id;
-                  return (
-                    <TouchableOpacity
-                      key={vt.id}
-                      style={[styles.chip, active && styles.chipActive]}
-                      onPress={() => setSelectedVehicleType(active ? null : vt)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {vt.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          )}
-
           {/* Preferred date — calendar with presets */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>📅 Preferred Date</Text>
+            <View style={styles.labelRow}>
+              <AppIcon name="calendar" size={15} color={COLORS.text} />
+              <Text style={styles.label}>Preferred Date</Text>
+            </View>
             <TouchableOpacity
               style={[styles.dateInput, preferredDate && styles.dateInputActive]}
               onPress={() => setShowCalendar(true)}
@@ -208,7 +312,7 @@ const ServiceRequestScreen = ({ route, navigation }) => {
                   style={styles.dateClear}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
-                  <Text style={styles.dateClearText}>✕</Text>
+                  <AppIcon name="close" size={14} color={COLORS.textSecondary} />
                 </TouchableOpacity>
               ) : (
                 <Text style={styles.dateChevron}>▾</Text>
@@ -219,7 +323,10 @@ const ServiceRequestScreen = ({ route, navigation }) => {
 
           {/* Message */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>💬 Message / Details</Text>
+            <View style={styles.labelRow}>
+              <AppIcon name="message" size={15} color={COLORS.text} />
+              <Text style={styles.label}>Message / Details</Text>
+            </View>
             <TextInput
               style={[styles.input, styles.textArea]}
               placeholder="Enter any additional details..."
@@ -245,9 +352,12 @@ const ServiceRequestScreen = ({ route, navigation }) => {
               end={{ x: 1, y: 0 }}
               style={styles.submitGradient}
             >
-              <Text style={styles.submitText}>
-                {loading ? 'Submitting…' : '📤 Submit Service Request'}
-              </Text>
+              <View style={styles.submitRow}>
+                {!loading && <AppIcon name="send" size={16} color={COLORS.white} />}
+                <Text style={styles.submitText}>
+                  {loading ? 'Submitting…' : 'Submit Service Request'}
+                </Text>
+              </View>
             </LinearGradient>
           </TouchableOpacity>
         </View>
@@ -312,21 +422,56 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
 
+  // Swap row between From / To
+  swapRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: -6,
+    marginBottom: 12,
+  },
+  swapLine: { flex: 1, height: 1, backgroundColor: COLORS.gray100 },
+  swapBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.gray50,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  swapIcon: { fontSize: 13, fontWeight: '800', color: COLORS.primaryDark },
+  swapText: { fontSize: 11.5, fontWeight: '700', color: COLORS.textSecondary },
+
   // Route preview
   routePreview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     backgroundColor: '#F0F4FF',
     borderRadius: 12,
-    padding: 12,
-    marginTop: 4,
-    marginBottom: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 16,
     borderLeftWidth: 3,
     borderLeftColor: COLORS.primary,
   },
-  routePreviewText: {
-    fontSize: 13,
+  routeLeg: { flex: 1 },
+  routeLegLabel: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.6,
+    color: COLORS.primary,
+    marginBottom: 2,
+  },
+  routeLegValue: {
+    fontSize: 12.5,
     fontWeight: '600',
     color: COLORS.primaryDark,
   },
+  routeArrow: { fontSize: 14, color: COLORS.primary },
 
   divider: {
     height: 1,
@@ -336,11 +481,22 @@ const styles = StyleSheet.create({
 
   // Inputs
   inputGroup: { marginBottom: 18 },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
   label: {
     fontSize: 14,
     fontWeight: '700',
     color: COLORS.text,
-    marginBottom: 8,
+  },
+  submitRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
   input: {
     backgroundColor: COLORS.gray50,
@@ -360,26 +516,57 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 
-  // Vehicle chips
-  chipRow: { gap: 8, paddingVertical: 2 },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 20,
+  // Section header row (label + clear action)
+  sectionHeadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  sectionClear: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.primary,
+    marginBottom: 8,
+  },
+
+  // Vehicle type grid
+  vtGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginHorizontal: -4,
+  },
+  vtTile: { width: '33.33%', padding: 4 },
+  vtCard: {
     backgroundColor: COLORS.gray50,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: COLORS.border,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 86,
   },
-  chipActive: {
+  vtCardActive: {
     backgroundColor: COLORS.primaryLight,
     borderColor: COLORS.primary,
   },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
+  vtMedia: {
+    width: '100%',
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vtImage: { width: 50, height: 38 },
+  vtLabel: {
+    marginTop: 6,
+    fontSize: 11.5,
+    fontWeight: '700',
+    lineHeight: 14,
+    textAlign: 'center',
     color: COLORS.textSecondary,
   },
-  chipTextActive: { color: COLORS.primaryDark },
+  vtLabelActive: { color: COLORS.primaryDark },
 
   // Date input
   dateInput: {

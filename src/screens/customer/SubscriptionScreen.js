@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { subscriptionAPI } from '../../api';
 import { LoadingSpinner } from '../../components/SharedComponents';
 
@@ -24,7 +25,7 @@ import { LoadingSpinner } from '../../components/SharedComponents';
  * - Inline payments & invoices section (paid subscriptions with amounts)
  */
 
-const PLAN_ICONS = { free: '🎁', monthly: '⭐', quarterly: '🚀', yearly: '👑' };
+const PLAN_ICONS = { free: 'gift', monthly: 'star', quarterly: 'rocket', yearly: 'crown' };
 
 const fmtDate = (iso) =>
   iso
@@ -42,6 +43,7 @@ const SubscriptionScreen = ({ navigation }) => {
   const [plans, setPlans] = useState([]);
   const [plansEnabled, setPlansEnabled] = useState(true);
   const [freeAvailable, setFreeAvailable] = useState(false);
+  const [paymentTestMode, setPaymentTestMode] = useState(false);
   const [payments, setPayments] = useState([]);
   const [busyPlanId, setBusyPlanId] = useState(null);
 
@@ -60,6 +62,7 @@ const SubscriptionScreen = ({ navigation }) => {
       // Free trial = one-time registration offer. Server already hides the
       // Free plan from the list when ineligible; this flag drives the copy.
       setFreeAvailable(plansData.free_plan_available ?? statusData?.free_plan_available ?? false);
+      setPaymentTestMode(plansData.payment_test_mode === true);
       setPayments(paymentsRes.data?.data || []);
     } catch (e) {
       // keep prior state on refresh errors
@@ -101,7 +104,23 @@ const SubscriptionScreen = ({ navigation }) => {
         throw new Error(order?.message || 'Order failed');
       }
 
-      // 2) Open Razorpay checkout via the native SDK when available
+      // 2) TEST MODE: server-side simulated payment — no gateway/SDK needed
+      if (order.test_mode) {
+        const res = await subscriptionAPI.verifyPayment({
+          razorpay_order_id: order.order_id,
+          razorpay_payment_id: `test_pay_${Date.now()}`,
+          razorpay_signature: 'test_signature',
+          plan_id: plan.id,
+        });
+        Alert.alert(
+          '🧪 Test Mode — Plan Activated',
+          res.data?.message || `${plan.name} activated. No real payment was charged.`,
+        );
+        await load();
+        return;
+      }
+
+      // 3) Open Razorpay checkout via the native SDK when available
       let RazorpayCheckout;
       try {
         RazorpayCheckout = require('react-native-razorpay').default;
@@ -203,7 +222,10 @@ const SubscriptionScreen = ({ navigation }) => {
               <Text style={styles.currentPlan}>{sub.plan_name}</Text>
             </View>
             {sub.is_unlimited ? (
-              <Text style={styles.unlimitedText}>♾️ Unlimited searches</Text>
+              <View style={[styles.unlimitedRow, styles.iconRow]}>
+                <AppIcon name="infinity" size={14} color={COLORS.white} />
+                <Text style={styles.unlimitedText}>Unlimited searches</Text>
+              </View>
             ) : (
               <View style={{ marginTop: 12 }}>
                 <View style={styles.usageRow}>
@@ -229,7 +251,7 @@ const SubscriptionScreen = ({ navigation }) => {
           </LinearGradient>
         ) : (
           <View style={styles.noPlanCard}>
-            <Text style={styles.noPlanEmoji}>🔒</Text>
+            <AppIcon name="lock" size={34} color={COLORS.primary} style={styles.noPlanEmoji} />
             <Text style={styles.noPlanTitle}>No active subscription</Text>
             <Text style={styles.noPlanText}>
               {freeAvailable
@@ -244,18 +266,30 @@ const SubscriptionScreen = ({ navigation }) => {
           {sub ? 'Upgrade / Renew' : 'Choose a Plan'}
         </Text>
 
-        {!plansEnabled && (
-          <View style={styles.disabledBanner}>
+        {paymentTestMode && (
+          <View style={[styles.disabledBanner, styles.iconRow]}>
+            <AppIcon name="flask" size={14} color={COLORS.textSecondary} />
             <Text style={styles.disabledBannerText}>
-              ℹ️ Paid subscriptions are temporarily paused. Search is currently free for everyone.
+              Test mode: payments are simulated — no money is charged, and these plans are
+              flagged as test purchases.
+            </Text>
+          </View>
+        )}
+
+        {!plansEnabled && (
+          <View style={[styles.disabledBanner, styles.iconRow]}>
+            <AppIcon name="info" size={14} color={COLORS.textSecondary} />
+            <Text style={styles.disabledBannerText}>
+              Paid subscriptions are temporarily paused. Search is currently free for everyone.
             </Text>
           </View>
         )}
 
         {!freeAvailable && (
-          <View style={styles.disabledBanner}>
+          <View style={[styles.disabledBanner, styles.iconRow]}>
+            <AppIcon name="gift" size={14} color={COLORS.textSecondary} />
             <Text style={styles.disabledBannerText}>
-              🎁 The free trial is a one-time offer, available only when you register.
+              The free trial is a one-time offer, available only when you register.
             </Text>
           </View>
         )}
@@ -274,7 +308,11 @@ const SubscriptionScreen = ({ navigation }) => {
               <View key={plan.id} style={[styles.planCard, isCurrent && styles.planCardCurrent]}>
                 <View style={styles.planHead}>
                   <View style={styles.planNameRow}>
-                    <Text style={styles.planEmoji}>{PLAN_ICONS[plan.slug] || '📄'}</Text>
+                    <AppIcon
+                      name={PLAN_ICONS[plan.slug] || 'document'}
+                      size={22}
+                      color={COLORS.primary}
+                    />
                     <View>
                       <Text style={styles.planName}>{plan.name}</Text>
                       <Text style={styles.planValidity}>
@@ -291,17 +329,27 @@ const SubscriptionScreen = ({ navigation }) => {
                   <Text style={styles.planPrice}>{plan.price_display}</Text>
                 </View>
 
-                <Text style={styles.planDesc}>
-                  {plan.is_unlimited
-                    ? '♾️ Unlimited transporter searches'
-                    : `🔍 ${plan.search_limit} transporter searches`}
-                </Text>
+                <View style={[styles.planDescRow, styles.iconRow]}>
+                  <AppIcon
+                    name={plan.is_unlimited ? 'infinity' : 'search'}
+                    size={12}
+                    color={COLORS.textSecondary}
+                  />
+                  <Text style={styles.planDesc}>
+                    {plan.is_unlimited
+                      ? 'Unlimited transporter searches'
+                      : `${plan.search_limit} transporter searches`}
+                  </Text>
+                </View>
 
                 {isCurrent ? (
                   <View style={[styles.planBtn, styles.planBtnCurrent]}>
-                    <Text style={[styles.planBtnText, { color: COLORS.success }]}>
-                      ✓ Current Plan
-                    </Text>
+                    <View style={styles.iconRow}>
+                      <AppIcon name="check" size={14} color={COLORS.success} />
+                      <Text style={[styles.planBtnText, { color: COLORS.success }]}>
+                        Current Plan
+                      </Text>
+                    </View>
                   </View>
                 ) : buyDisabled ? (
                   <View style={[styles.planBtn, styles.planBtnDisabled]}>
@@ -351,7 +399,10 @@ const SubscriptionScreen = ({ navigation }) => {
                     activeOpacity={0.8}
                     onPress={() => navigation.navigate('PaymentHistory')}
                   >
-                    <Text style={styles.payInvoiceBtnText}>🧾 Invoice</Text>
+                    <View style={styles.iconRow}>
+                      <AppIcon name="receipt" size={12} color={COLORS.primary} />
+                      <Text style={styles.payInvoiceBtnText}>Invoice</Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -365,7 +416,7 @@ const SubscriptionScreen = ({ navigation }) => {
           activeOpacity={0.8}
           onPress={() => navigation.navigate('PaymentHistory')}
         >
-          <Text style={styles.historyBtnIcon}>🧾</Text>
+          <AppIcon name="receipt" size={20} color={COLORS.primary} style={styles.historyBtnIcon} />
           <View style={{ flex: 1 }}>
             <Text style={styles.historyBtnTitle}>Payments & Invoices</Text>
             <Text style={styles.historyBtnSub}>View past payments and download invoices</Text>
@@ -373,9 +424,12 @@ const SubscriptionScreen = ({ navigation }) => {
           <Text style={styles.historyBtnArrow}>→</Text>
         </TouchableOpacity>
 
-        <Text style={styles.footerNote}>
-          🔐 Payments secured by Razorpay · UPI, Cards, NetBanking & Wallets accepted
-        </Text>
+        <View style={[styles.iconRow, styles.footerRow]}>
+          <AppIcon name="shield" size={12} color={COLORS.textSecondary} />
+          <Text style={styles.footerNote}>
+            Payments secured by Razorpay · UPI, Cards, NetBanking & Wallets accepted
+          </Text>
+        </View>
       </ScrollView>
     </View>
   );
@@ -383,6 +437,13 @@ const SubscriptionScreen = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
+  iconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  planDescRow: { marginBottom: 4 },
+  footerRow: { justifyContent: 'center' },
   scroll: { flex: 1 },
   content: { padding: 16, paddingBottom: 40 },
 
@@ -400,7 +461,8 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   currentPlan: { color: '#fff', fontSize: 20, fontWeight: '800' },
-  unlimitedText: { color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 8 },
+  unlimitedRow: { marginTop: 8 },
+  unlimitedText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   usageRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   usageText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   usageTextDim: { color: 'rgba(255,255,255,0.7)', fontSize: 12 },

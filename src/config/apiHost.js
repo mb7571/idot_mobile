@@ -28,7 +28,7 @@ export const API_LAN_HOST_KEY = 'api_last_good_lan_host';
 
 // Candidate LAN IPs of the dev machine. Add/remove entries as needed — the
 // resolver tries them in order after localhost.
-const LAN_HOST_CANDIDATES = ['192.168.1.8', '192.168.1.7'];
+const LAN_HOST_CANDIDATES = ['192.168.1.6', '192.168.1.8', '192.168.1.7'];
 
 const PROBE_TIMEOUT_MS = 2500;
 

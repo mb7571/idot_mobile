@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { useAuth } from '../../context/AuthContext';
 
 const OtpScreen = ({ route, navigation }) => {
@@ -117,7 +118,7 @@ const OtpScreen = ({ route, navigation }) => {
           {devOtp && (
             <View style={styles.devOtpCard}>
               <View style={styles.devOtpHeader}>
-                <Text style={styles.devOtpIcon}>🔧</Text>
+                <AppIcon name="tool" size={14} color={COLORS.primary} />
                 <Text style={styles.devOtpLabel}>Dev Mode</Text>
               </View>
               <Text style={styles.devOtpText}>Your OTP is:</Text>

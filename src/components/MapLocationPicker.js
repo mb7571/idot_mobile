@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { COLORS } from '../styles/colors';
+import AppIcon from './AppIcon';
 import { DEFAULT_REGION } from '../config/maps';
 import { getApiUrl } from '../config/api';
 
@@ -205,7 +206,7 @@ const MapLocationPicker = ({
         <View style={styles.mapContainer}>
           {mapError ? (
             <View style={styles.errorContainer}>
-              <Text style={styles.errorIcon}>⚠️</Text>
+              <AppIcon name="warning" size={32} color={COLORS.danger} style={styles.errorIcon} />
               <Text style={styles.errorTitle}>Map Failed to Load</Text>
               <Text style={styles.errorMessage}>{mapError}</Text>
               <Text style={styles.errorHint}>
@@ -257,7 +258,7 @@ const MapLocationPicker = ({
           {/* My Location FAB */}
           {!mapError && (
             <TouchableOpacity style={styles.myLocationBtn} onPress={handleMyLocation}>
-              <Text style={styles.myLocationIcon}>📍</Text>
+              <AppIcon name="target" size={19} color={COLORS.primary} />
             </TouchableOpacity>
           )}
 
@@ -272,7 +273,7 @@ const MapLocationPicker = ({
         {/* Address bar */}
         <View style={styles.addressBar}>
           <View style={styles.addressIcon}>
-            <Text>📌</Text>
+            <AppIcon name="pin" size={16} color={COLORS.primary} />
           </View>
           <View style={styles.addressInfo}>
             {loadingAddress ? (

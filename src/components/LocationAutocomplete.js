@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { getApiUrl } from '../config/api';
 import { COLORS } from '../styles/colors';
+import AppIcon from './AppIcon';
 import MapLocationPicker from './MapLocationPicker';
 
 // ── Backend proxy for Google APIs (device can't reach google directly) ──
@@ -91,6 +92,7 @@ const LocationAutocomplete = ({
   onSelect,
   value,
   showMapPicker = true,
+  labelIcon = 'location',
 }) => {
   const [query, setQuery] = useState(value || '');
   const [suggestions, setSuggestions] = useState([]);
@@ -223,7 +225,7 @@ const LocationAutocomplete = ({
         activeOpacity={0.6}
       >
         <View style={styles.suggestionIcon}>
-          <Text>📍</Text>
+          <AppIcon name="locationPin" size={16} color={COLORS.primary} />
         </View>
         <View style={styles.suggestionText}>
           <Text style={styles.suggestionMain} numberOfLines={1}>
@@ -244,12 +246,17 @@ const LocationAutocomplete = ({
 
   return (
     <View style={styles.container}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label ? (
+        <View style={styles.labelRow}>
+          <AppIcon name={labelIcon} size={14} color={COLORS.primary} />
+          <Text style={styles.label}>{label}</Text>
+        </View>
+      ) : null}
 
       {/* Search input */}
       <View style={styles.inputRow}>
         <View style={styles.searchIcon}>
-          <Text>📍</Text>
+          <AppIcon name="search" size={16} color={COLORS.gray400} />
         </View>
         <TextInput
           style={styles.textInput}
@@ -280,15 +287,16 @@ const LocationAutocomplete = ({
         )}
         {query.length > 0 && !loading && (
           <TouchableOpacity style={styles.clearBtn} onPress={handleClear}>
-            <Text style={styles.clearBtnText}>✕</Text>
+            <AppIcon name="close" size={15} color={COLORS.gray400} />
           </TouchableOpacity>
         )}
       </View>
 
       {/* API Error message */}
       {apiError && (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>⚠️ {apiError}</Text>
+        <View style={[styles.errorContainer, styles.errorRow]}>
+          <AppIcon name="warning" size={13} color="#DC2626" />
+          <Text style={styles.errorText}>{apiError}</Text>
         </View>
       )}
 
@@ -312,16 +320,17 @@ const LocationAutocomplete = ({
           style={styles.mapButton}
           onPress={() => setMapPickerVisible(true)}
         >
-          <Text style={styles.mapButtonIcon}>🗺️</Text>
+          <AppIcon name="map" size={16} color={COLORS.primary} />
           <Text style={styles.mapButtonText}>Pick on Map</Text>
         </TouchableOpacity>
       )}
 
       {/* Coordinates preview */}
       {selected && currentLocation?.latitude && (
-        <View style={styles.coordinatesPreview}>
+        <View style={[styles.coordinatesPreview, styles.coordinatesRow]}>
+          <AppIcon name="pin" size={12} color={COLORS.textSecondary} />
           <Text style={styles.coordinatesText}>
-            📌 {currentLocation.latitude.toFixed(4)},{' '}
+            {currentLocation.latitude.toFixed(4)},{' '}
             {currentLocation.longitude.toFixed(4)}
           </Text>
         </View>
@@ -347,11 +356,16 @@ const styles = StyleSheet.create({
   container: {
     marginBottom: 16,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 6,
+  },
   label: {
     fontSize: 14,
     fontWeight: '600',
     color: COLORS.text,
-    marginBottom: 6,
   },
   inputRow: {
     flexDirection: 'row',
@@ -380,11 +394,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     marginLeft: 4,
   },
-  clearBtnText: {
-    fontSize: 16,
-    color: COLORS.gray400,
-    fontWeight: '600',
-  },
   errorContainer: {
     marginTop: 6,
     paddingHorizontal: 10,
@@ -394,7 +403,13 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
     borderRadius: 8,
   },
+  errorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   errorText: {
+    flex: 1,
     fontSize: 12,
     color: '#DC2626',
     lineHeight: 16,
@@ -454,9 +469,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginTop: 8,
   },
-  mapButtonIcon: {
-    fontSize: 16,
-  },
   mapButtonText: {
     fontSize: 14,
     fontWeight: '600',
@@ -465,6 +477,11 @@ const styles = StyleSheet.create({
   coordinatesPreview: {
     marginTop: 6,
     paddingHorizontal: 4,
+  },
+  coordinatesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   coordinatesText: {
     fontSize: 12,

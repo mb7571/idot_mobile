@@ -3,6 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet } fr
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { serviceRequestAPI } from '../../api';
 import { StatusBadge, EmptyState, LoadingSpinner } from '../../components/SharedComponents';
 import { getStatusInfo, formatDate } from '../../utils/helpers';
@@ -58,14 +59,14 @@ const MyRequestsScreen = ({ navigation }) => {
           {/* Route */}
           <View style={styles.routeRow}>
             <View style={styles.routeChip}>
-              <Text style={styles.routeChipLabel}>🟢</Text>
+              <AppIcon name="online" size={8} color="#10B981" />
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {item.from_location_address || '—'}
               </Text>
             </View>
             <Text style={styles.routeArrow}>→</Text>
             <View style={styles.routeChip}>
-              <Text style={styles.routeChipLabel}>🔴</Text>
+              <AppIcon name="offline" size={8} color="#EF4444" />
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {item.to_location_address || '—'}
               </Text>
@@ -75,17 +76,26 @@ const MyRequestsScreen = ({ navigation }) => {
           {/* Transporter */}
           {tp.business_name && (
             <View style={styles.metaRow}>
+              <AppIcon name="truck" size={13} color={COLORS.primaryDark} />
               <Text style={styles.metaText} numberOfLines={1}>
-                🚛 {tp.business_name}
+                {tp.business_name}
               </Text>
             </View>
           )}
 
           {/* Footer meta */}
           <View style={styles.cardFooter}>
-            {vt?.name && <Text style={styles.footerInfo}>📦 {vt.name}</Text>}
+            {vt?.name && (
+              <View style={styles.footerItem}>
+                <AppIcon name="package" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.footerInfo}>{vt.name}</Text>
+              </View>
+            )}
             {item.preferred_date && (
-              <Text style={styles.footerInfo}>📅 {formatDate(item.preferred_date)}</Text>
+              <View style={styles.footerItem}>
+                <AppIcon name="calendar" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.footerInfo}>{formatDate(item.preferred_date)}</Text>
+              </View>
             )}
           </View>
         </View>
@@ -104,7 +114,7 @@ const MyRequestsScreen = ({ navigation }) => {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       ListEmptyComponent={
         <EmptyState
-          icon="📋"
+          icon="clipboard"
           title="No Service Requests"
           message="You haven't submitted any service requests yet."
         />
@@ -160,7 +170,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 7,
   },
-  routeChipLabel: { fontSize: 11 },
   routeChipValue: {
     flex: 1,
     fontSize: 12.5,
@@ -172,7 +181,17 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.primary,
   },
-  metaRow: { marginBottom: 8 },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 8,
+  },
+  footerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   metaText: {
     fontSize: 13,
     fontWeight: '600',

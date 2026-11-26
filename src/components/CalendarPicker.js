@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS } from '../styles/colors';
+import AppIcon from './AppIcon';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -136,7 +137,7 @@ const CalendarPicker = ({
               style={styles.closeBtn}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={styles.closeText}>✕</Text>
+              <AppIcon name="close" size={18} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
 

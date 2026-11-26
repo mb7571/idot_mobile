@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { authAPI } from '../../api';
 import { isValidMobile } from '../../utils/helpers';
 
@@ -124,9 +125,12 @@ const LoginScreen = ({ navigation }) => {
               style={styles.registerBtnSecondary}
               onPress={() => navigation.navigate('RegisterTransporter')}
             >
-              <Text style={styles.registerBtnSecondaryText}>
-                🚛 <Text style={styles.registerBold}>Register as Transporter</Text>
-              </Text>
+              <View style={styles.registerTransporterRow}>
+                <AppIcon name="truck" size={14} color={COLORS.primary} />
+                <Text style={styles.registerBtnSecondaryText}>
+                  <Text style={styles.registerBold}>Register as Transporter</Text>
+                </Text>
+              </View>
             </TouchableOpacity>
           </View>
         </ScrollView>
@@ -290,6 +294,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.gray50,
     borderRadius: 12,
     marginBottom: 10,
+  },
+  registerTransporterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   registerBtnText: {
     fontSize: 15,

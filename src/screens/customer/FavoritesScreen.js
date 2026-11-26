@@ -13,6 +13,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { favoriteAPI } from '../../api';
 import { EmptyState, LoadingSpinner, StatusBadge } from '../../components/SharedComponents';
 import { getStatusInfo, getLogoUrl } from '../../utils/helpers';
@@ -143,15 +144,21 @@ const FavoritesScreen = ({ navigation }) => {
             )}
             <View style={styles.metaRow}>
               {vehicleTypes && (
-                <Text style={styles.metaText} numberOfLines={1}>
-                  🚛 {vehicleTypes}
-                </Text>
+                <>
+                  <AppIcon name="truck" size={12} color={COLORS.textSecondary} />
+                  <Text style={styles.metaText} numberOfLines={1}>
+                    {vehicleTypes}
+                  </Text>
+                </>
               )}
             </View>
             {(t.business_city || t.business_location_address) && (
-              <Text style={styles.locationText} numberOfLines={1}>
-                📍 {[t.business_location_address, t.business_city].filter(Boolean).join(', ')}
-              </Text>
+              <View style={styles.locationRow}>
+                <AppIcon name="location" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.locationText} numberOfLines={1}>
+                  {[t.business_location_address, t.business_city].filter(Boolean).join(', ')}
+                </Text>
+              </View>
             )}
           </View>
 
@@ -160,7 +167,7 @@ const FavoritesScreen = ({ navigation }) => {
             {t.verification_status && (
               <StatusBadge info={getStatusInfo(t.verification_status)} />
             )}
-            <Text style={styles.star}>⭐</Text>
+            <AppIcon name="star" size={17} color="#F59E0B" />
           </View>
         </TouchableOpacity>
 
@@ -183,9 +190,14 @@ const FavoritesScreen = ({ navigation }) => {
             disabled={isRemoving}
             activeOpacity={0.7}
           >
-            <Text style={styles.removeBtnText}>
-              {isRemoving ? 'Removing…' : '🗑️ Remove'}
-            </Text>
+            {isRemoving ? (
+              <Text style={styles.removeBtnText}>Removing…</Text>
+            ) : (
+              <View style={styles.removeRow}>
+                <AppIcon name="trash" size={13} color={COLORS.danger} />
+                <Text style={styles.removeBtnText}>Remove</Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -198,7 +210,7 @@ const FavoritesScreen = ({ navigation }) => {
     <View style={styles.container}>
       {/* Search */}
       <View style={[styles.searchBar, styles.searchBarTop]}>
-        <Text style={styles.searchIcon}>🔍</Text>
+        <AppIcon name="search" size={16} color={COLORS.placeholder} style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
           placeholder="Search favorites..."
@@ -208,7 +220,7 @@ const FavoritesScreen = ({ navigation }) => {
         />
         {searchQuery.length > 0 && (
           <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Text style={styles.clearBtn}>✕</Text>
+            <AppIcon name="close" size={16} color={COLORS.textSecondary} />
           </TouchableOpacity>
         )}
       </View>
@@ -224,13 +236,13 @@ const FavoritesScreen = ({ navigation }) => {
         ListEmptyComponent={
           searchQuery.trim() ? (
             <EmptyState
-              icon="🔍"
+              icon="search"
               title="No Matches"
               message={`No favorites match "${searchQuery}"`}
             />
           ) : (
             <EmptyState
-              icon="⭐"
+              icon="star"
               title="No Favorites Yet"
               message="Add transporters to your favorites from their profile"
             />
@@ -267,13 +279,8 @@ const styles = StyleSheet.create({
   searchBarTop: {
     marginTop: 14,
   },
-  searchIcon: { fontSize: 15, marginRight: 10 },
+  searchIcon: { marginRight: 10 },
   searchInput: { flex: 1, fontSize: 15, color: COLORS.text },
-  clearBtn: {
-    fontSize: 15,
-    color: COLORS.textSecondary,
-    paddingHorizontal: 4,
-  },
 
   // List
   list: {
@@ -335,6 +342,8 @@ const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     marginTop: 4,
   },
   metaText: {
@@ -343,17 +352,20 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     flexShrink: 1,
   },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+  },
   locationText: {
+    flexShrink: 1,
     fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 2,
   },
   rightCol: {
     alignItems: 'flex-end',
     gap: 8,
-  },
-  star: {
-    fontSize: 18,
   },
 
   // Action row
@@ -378,6 +390,11 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
     borderLeftWidth: 1,
     borderLeftColor: COLORS.gray100,
+  },
+  removeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   removeBtnText: {
     fontSize: 13.5,

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { transporterAPI } from '../../api';
 import { EmptyState, LoadingSpinner } from '../../components/SharedComponents';
 import ServiceAreaMap from '../../components/ServiceAreaMap';
@@ -74,13 +75,20 @@ const MyFleetScreen = () => {
         {/* Header */}
         <View style={styles.cardHeader}>
           <View style={styles.truckBadge}>
-            <Text style={styles.truckIcon}>🚛</Text>
+            <AppIcon name="truck" size={20} color={COLORS.primary} />
           </View>
           <View style={styles.headerInfo}>
             <Text style={styles.cardTitle}>My Fleet Services</Text>
-            <Text style={styles.cardSubtitle}>
-              {item.is_active ? '🟢 Active — visible in search' : '⚪ Inactive — hidden from search'}
-            </Text>
+            <View style={styles.statusLine}>
+              <AppIcon
+                name={item.is_active ? 'online' : 'neutral'}
+                size={8}
+                color={item.is_active ? '#10B981' : COLORS.gray400}
+              />
+              <Text style={styles.cardSubtitle}>
+                {item.is_active ? 'Active — visible in search' : 'Inactive — hidden from search'}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -102,9 +110,12 @@ const MyFleetScreen = () => {
 
         {/* From cities */}
         <View style={styles.sectionBlock}>
-          <Text style={[styles.sectionLabel, { color: '#16A34A' }]}>
-            🟢 FROM — WE PICK UP FROM
-          </Text>
+          <View style={styles.sectionLabelRow}>
+            <AppIcon name="online" size={8} color="#10B981" />
+            <Text style={[styles.sectionLabel, { color: '#16A34A' }]}>
+              FROM — WE PICK UP FROM
+            </Text>
+          </View>
           {fromCities.length > 0 ? (
             <CityList cities={fromCities} dotColor="#10B981" />
           ) : (
@@ -114,9 +125,12 @@ const MyFleetScreen = () => {
 
         {/* To cities */}
         <View style={styles.sectionBlock}>
-          <Text style={[styles.sectionLabel, { color: '#DC2626' }]}>
-            🔴 TO — WE DELIVER TO
-          </Text>
+          <View style={styles.sectionLabelRow}>
+            <AppIcon name="offline" size={8} color="#EF4444" />
+            <Text style={[styles.sectionLabel, { color: '#DC2626' }]}>
+              TO — WE DELIVER TO
+            </Text>
+          </View>
           {toCities.length > 0 ? (
             <CityList cities={toCities} dotColor="#EF4444" />
           ) : (
@@ -131,7 +145,10 @@ const MyFleetScreen = () => {
             onPress={() => setMapModalVisible(true)}
             activeOpacity={0.8}
           >
-            <Text style={styles.mapViewBtnText}>🗺️ View Service Area Map</Text>
+            <View style={styles.mapViewRow}>
+              <AppIcon name="map" size={15} color={COLORS.primary} />
+              <Text style={styles.mapViewBtnText}>View Service Area Map</Text>
+            </View>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -161,7 +178,10 @@ const MyFleetScreen = () => {
               {/* Radius explainer — below the fleet service card */}
               {hasRadius && (
                 <View style={styles.radiusNote}>
-                  <Text style={styles.radiusNoteTitle}>📍 What does the km number mean?</Text>
+                  <View style={styles.radiusTitleRow}>
+                    <AppIcon name="location" size={13} color={COLORS.primary} />
+                    <Text style={styles.radiusNoteTitle}>What does the km number mean?</Text>
+                  </View>
                   <Text style={styles.radiusNoteText}>
                     It is the service radius around each city. Customers searching from a point
                     within that many kilometers of the city will find your service — even if their
@@ -185,7 +205,7 @@ const MyFleetScreen = () => {
         }
         ListEmptyComponent={
           <EmptyState
-            icon="🚛"
+            icon="truck"
             title="No Fleet Service Yet"
             message="Your fleet service entry will appear here once configured by the admin team."
           />
@@ -206,9 +226,12 @@ const MyFleetScreen = () => {
               activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Text style={styles.mapModalCloseText}>✕</Text>
+              <AppIcon name="close" size={20} color={COLORS.text} />
             </TouchableOpacity>
-            <Text style={styles.mapModalTitle}>🗺️ Service Area</Text>
+            <View style={styles.mapModalTitleRow}>
+              <AppIcon name="map" size={16} color={COLORS.primary} />
+              <Text style={styles.mapModalTitle}>Service Area</Text>
+            </View>
             <View style={styles.mapModalCloseBtn} />
           </View>
           <View style={styles.mapModalBody}>
@@ -272,7 +295,33 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  truckIcon: { fontSize: 20 },
+  statusLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  sectionLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  mapViewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  radiusTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  mapModalTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   headerInfo: { flex: 1 },
   cardTitle: {
     fontSize: 16,

@@ -3,6 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet } fr
 import LinearGradient from 'react-native-linear-gradient';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { serviceRequestAPI } from '../../api';
 import { StatusBadge, EmptyState, LoadingSpinner } from '../../components/SharedComponents';
 import { getStatusInfo, formatDate } from '../../utils/helpers';
@@ -70,7 +71,10 @@ const IncomingRequestsScreen = ({ navigation }) => {
                   </Text>
                 )}
                 {customer.mobile && (
-                  <Text style={styles.customerMobile}>📱 {customer.mobile}</Text>
+                  <View style={styles.customerMobileRow}>
+                    <AppIcon name="mobile" size={12} color={COLORS.textSecondary} />
+                    <Text style={styles.customerMobile}>{customer.mobile}</Text>
+                  </View>
                 )}
               </View>
             </View>
@@ -79,14 +83,14 @@ const IncomingRequestsScreen = ({ navigation }) => {
           {/* Route */}
           <View style={styles.routeRow}>
             <View style={styles.routeChip}>
-              <Text style={styles.routeChipLabel}>🟢</Text>
+              <AppIcon name="online" size={8} color="#10B981" />
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {item.from_location_address || '—'}
               </Text>
             </View>
             <Text style={styles.routeArrow}>→</Text>
             <View style={styles.routeChip}>
-              <Text style={styles.routeChipLabel}>🔴</Text>
+              <AppIcon name="offline" size={8} color="#EF4444" />
               <Text style={styles.routeChipValue} numberOfLines={1}>
                 {item.to_location_address || '—'}
               </Text>
@@ -95,9 +99,17 @@ const IncomingRequestsScreen = ({ navigation }) => {
 
           {/* Footer meta */}
           <View style={styles.cardFooter}>
-            {vt?.name && <Text style={styles.footerInfo}>📦 {vt.name}</Text>}
+            {vt?.name && (
+              <View style={styles.footerItem}>
+                <AppIcon name="package" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.footerInfo}>{vt.name}</Text>
+              </View>
+            )}
             {item.preferred_date && (
-              <Text style={styles.footerInfo}>📅 {formatDate(item.preferred_date)}</Text>
+              <View style={styles.footerItem}>
+                <AppIcon name="calendar" size={12} color={COLORS.textSecondary} />
+                <Text style={styles.footerInfo}>{formatDate(item.preferred_date)}</Text>
+              </View>
             )}
           </View>
         </View>
@@ -116,7 +128,7 @@ const IncomingRequestsScreen = ({ navigation }) => {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
       ListEmptyComponent={
         <EmptyState
-          icon="📥"
+          icon="inbox"
           title="No Incoming Requests"
           message="You don't have any incoming service requests yet."
         />
@@ -126,6 +138,16 @@ const IncomingRequestsScreen = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  customerMobileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  footerItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   list: {
     padding: 16,
     flexGrow: 1,

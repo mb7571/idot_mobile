@@ -11,6 +11,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { useAuth } from '../../context/AuthContext';
 import { transporterAPI, serviceRequestAPI, notificationAPI, favoriteAPI } from '../../api';
 import { StatusBadge, Card } from '../../components/SharedComponents';
@@ -72,7 +73,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
 
   const quickActions = [
     {
-      icon: '📥',
+      icon: 'inbox',
       title: 'Incoming',
       subtitle: `${stats.incoming} pending`,
       screen: 'IncomingRequests',
@@ -80,7 +81,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
       bgColor: '#ECFDF5',
     },
     {
-      icon: '🚛',
+      icon: 'truck',
       title: 'My Fleet Services',
       subtitle: 'Your vehicles',
       screen: 'MyFleet',
@@ -88,7 +89,15 @@ const TransporterDashboardScreen = ({ navigation }) => {
       bgColor: '#EFF6FF',
     },
     {
-      icon: '🔍',
+      icon: 'medal',
+      title: 'My Plan',
+      subtitle: 'Coverage & visibility',
+      screen: 'TransporterSubscription',
+      color: '#D97706',
+      bgColor: '#FFFBEB',
+    },
+    {
+      icon: 'search',
       title: 'Search',
       subtitle: 'Find transporters',
       screen: 'TransporterSearch',
@@ -96,7 +105,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
       bgColor: '#F5F3FF',
     },
     {
-      icon: '⭐',
+      icon: 'star',
       title: 'Favorites',
       subtitle: `${stats.favorites} saved`,
       screen: 'Favorites',
@@ -104,7 +113,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
       bgColor: '#FFFBEB',
     },
     {
-      icon: '📋',
+      icon: 'clipboard',
       title: 'My Requests',
       subtitle: 'You submitted',
       screen: 'MyRequests',
@@ -112,7 +121,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
       bgColor: '#F0F9FF',
     },
     {
-      icon: '🔔',
+      icon: 'bell',
       title: 'Notifications',
       subtitle: `${stats.unread} unread`,
       screen: 'Notifications',
@@ -133,12 +142,15 @@ const TransporterDashboardScreen = ({ navigation }) => {
           <View style={styles.headerTop}>
             <View style={styles.headerLeft}>
               <Text style={styles.greeting}>
-                Hello, {user?.name?.split(' ')[0] || 'Transporter'} 👋
+                Hello, {user?.name?.split(' ')[0] || 'Transporter'}
               </Text>
               {profile?.business_name && (
-                <Text style={styles.businessName} numberOfLines={1}>
-                  🏢 {profile.business_name}
-                </Text>
+                <View style={styles.businessNameRow}>
+                  <AppIcon name="building" size={12} color="rgba(255,255,255,0.85)" />
+                  <Text style={styles.businessName} numberOfLines={1}>
+                    {profile.business_name}
+                  </Text>
+                </View>
               )}
             </View>
             <TouchableOpacity
@@ -158,7 +170,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('TransporterSearch')}
             activeOpacity={0.7}
           >
-            <Text style={styles.searchIcon}>🔍</Text>
+            <AppIcon name="search" size={18} color={COLORS.primary} />
             <Text style={styles.searchPlaceholder}>Search transporters...</Text>
             <View style={styles.searchBadge}>
               <Text style={styles.searchBadgeText}>GO</Text>
@@ -171,7 +183,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('TransporterList')}
             activeOpacity={0.7}
           >
-            <Text style={styles.viewAllIcon}>👥</Text>
+            <AppIcon name="people" size={16} color={COLORS.white} />
             <Text style={styles.viewAllText}>See All Transporters</Text>
             <Text style={styles.viewAllArrow}>→</Text>
           </TouchableOpacity>
@@ -181,12 +193,12 @@ const TransporterDashboardScreen = ({ navigation }) => {
       {/* Stats row overlapping header */}
       <View style={styles.statsRow}>
         {[
-          { label: 'Requests', value: stats.incoming, icon: '📥', color: '#10B981' },
-          { label: 'Favorites', value: stats.favorites, icon: '⭐', color: '#F59E0B' },
-          { label: 'Unread', value: stats.unread, icon: '🔔', color: '#EF4444' },
+          { label: 'Requests', value: stats.incoming, icon: 'inbox', color: '#10B981' },
+          { label: 'Favorites', value: stats.favorites, icon: 'star', color: '#F59E0B' },
+          { label: 'Unread', value: stats.unread, icon: 'bell', color: '#EF4444' },
         ].map((stat, index) => (
           <View key={index} style={[styles.statCard, { borderLeftColor: stat.color }]}>
-            <Text style={styles.statIcon}>{stat.icon}</Text>
+            <AppIcon name={stat.icon} size={19} color={stat.color} style={styles.statIcon} />
             <Text style={styles.statValue}>{stat.value}</Text>
             <Text style={styles.statLabel}>{stat.label}</Text>
           </View>
@@ -224,7 +236,7 @@ const TransporterDashboardScreen = ({ navigation }) => {
               activeOpacity={0.7}
             >
               <View style={[styles.actionIconCircle, { backgroundColor: action.color + '20' }]}>
-                <Text style={styles.actionIcon}>{action.icon}</Text>
+                <AppIcon name={action.icon} size={22} color={action.color} />
               </View>
               <Text style={[styles.actionTitle, { color: action.color }]}>{action.title}</Text>
               <Text style={styles.actionSubtitle}>{action.subtitle}</Text>
@@ -242,6 +254,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F0F4F8',
+  },
+  businessNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
 
   // Header

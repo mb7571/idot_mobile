@@ -25,12 +25,20 @@ import MyRequestsScreen from '../screens/customer/MyRequestsScreen';
 import RequestDetailScreen from '../screens/customer/RequestDetailScreen';
 import SubscriptionScreen from '../screens/customer/SubscriptionScreen';
 import PaymentHistoryScreen from '../screens/customer/PaymentHistoryScreen';
+import DashboardScreen from '../screens/customer/DashboardScreen';
 
 // Transporter stack screens
+import TransporterDashboardScreen from '../screens/transporter/TransporterDashboardScreen';
 import IncomingRequestsScreen from '../screens/transporter/IncomingRequestsScreen';
 import MyFleetScreen from '../screens/transporter/MyFleetScreen';
 import TransporterMyProfileScreen from '../screens/transporter/TransporterMyProfileScreen';
 import TransporterEditProfileScreen from '../screens/transporter/TransporterEditProfileScreen';
+import TransporterSubscriptionScreen from '../screens/transporter/TransporterSubscriptionScreen';
+
+// Vehicle & Goods posts
+import VehicleGoodsPostsScreen from '../screens/shared/VehicleGoodsPostsScreen';
+import PostFormScreen from '../screens/shared/PostFormScreen';
+import PostDetailScreen from '../screens/shared/PostDetailScreen';
 
 // Shared screens
 import EditProfileScreen from '../screens/shared/EditProfileScreen';
@@ -86,6 +94,7 @@ const CustomerFlow = () => (
     />
 
     {/* Detail screens pushed ON TOP of tabs - back button returns to tabs */}
+    <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Dashboard' }} />
     <Stack.Screen name="TransporterSearch" component={TransporterSearchScreen} options={{ title: 'Search Transporters' }} />
     <Stack.Screen name="TransporterList" component={TransporterListScreen} options={{ title: 'Transporters' }} />
     <Stack.Screen name="TransporterProfile" component={TransporterProfileScreen} options={{ title: 'Transporter Profile' }} />
@@ -93,6 +102,9 @@ const CustomerFlow = () => (
     <Stack.Screen name="Favorites" component={FavoritesScreen} options={{ title: 'My Favorites' }} />
     <Stack.Screen name="MyRequests" component={MyRequestsScreen} options={{ title: 'My Requests' }} />
     <Stack.Screen name="RequestDetail" component={RequestDetailScreen} options={{ title: 'Request Details' }} />
+    <Stack.Screen name="VehicleGoodsPosts" component={VehicleGoodsPostsScreen} options={{ title: 'Vehicle & Goods Posts' }} />
+    <Stack.Screen name="PostForm" component={PostFormScreen} options={{ title: 'Create Post' }} />
+    <Stack.Screen name="PostDetail" component={PostDetailScreen} options={{ title: 'Post Details' }} />
     <Stack.Screen name="Subscription" component={SubscriptionScreen} options={{ title: 'Subscription Plans' }} />
     <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} options={{ title: 'Payments & Invoices' }} />
     <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit Profile' }} />
@@ -110,6 +122,7 @@ const TransporterFlow = () => (
       options={{ headerShown: false }}
     />
 
+    <Stack.Screen name="TransporterDashboard" component={TransporterDashboardScreen} options={{ title: 'Dashboard' }} />
     <Stack.Screen name="TransporterSearch" component={TransporterSearchScreen} options={{ title: 'Search Transporters' }} />
     <Stack.Screen name="TransporterList" component={TransporterListScreen} options={{ title: 'Transporters' }} />
     <Stack.Screen name="TransporterProfile" component={TransporterProfileScreen} options={{ title: 'Transporter Profile' }} />
@@ -118,9 +131,13 @@ const TransporterFlow = () => (
     <Stack.Screen name="IncomingRequests" component={IncomingRequestsScreen} options={{ title: 'Incoming Requests' }} />
     <Stack.Screen name="MyRequests" component={MyRequestsScreen} options={{ title: 'My Requests' }} />
     <Stack.Screen name="RequestDetail" component={RequestDetailScreen} options={{ title: 'Request Details' }} />
+    <Stack.Screen name="VehicleGoodsPosts" component={VehicleGoodsPostsScreen} options={{ title: 'Vehicle & Goods Posts' }} />
+    <Stack.Screen name="PostForm" component={PostFormScreen} options={{ title: 'Create Post' }} />
+    <Stack.Screen name="PostDetail" component={PostDetailScreen} options={{ title: 'Post Details' }} />
     <Stack.Screen name="MyFleet" component={MyFleetScreen} options={{ title: 'My Fleet Services' }} />
     <Stack.Screen name="TransporterMyProfile" component={TransporterMyProfileScreen} options={{ title: 'My Profile' }} />
     <Stack.Screen name="TransporterEditProfile" component={TransporterEditProfileScreen} options={{ title: 'Edit Business Profile' }} />
+    <Stack.Screen name="TransporterSubscription" component={TransporterSubscriptionScreen} options={{ title: 'Subscription Plans' }} />
     <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit Profile' }} />
     <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
     <Stack.Screen name="Content" component={ContentScreen} options={{ title: 'Content' }} />

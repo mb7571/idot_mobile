@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { transporterAPI } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { PrimaryButton } from '../../components/SharedComponents';
@@ -115,7 +116,10 @@ const TransporterEditProfileScreen = ({ route, navigation }) => {
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.content}>
         {/* Business info */}
-        <Text style={styles.sectionLabel}>🏢 Business Information</Text>
+        <View style={styles.sectionLabelRow}>
+          <AppIcon name="building" size={14} color={COLORS.primary} />
+          <Text style={styles.sectionLabel}>Business Information</Text>
+        </View>
         <InputField
           label="Business Name *"
           value={form.business_name}
@@ -131,9 +135,12 @@ const TransporterEditProfileScreen = ({ route, navigation }) => {
         />
 
         {/* Contact */}
-        <Text style={styles.sectionLabel}>📞 Contact Details</Text>
+        <View style={styles.sectionLabelRow}>
+          <AppIcon name="phone" size={14} color={COLORS.primary} />
+          <Text style={styles.sectionLabel}>Contact Details</Text>
+        </View>
         <InputField
-          label="Mobile Number 🔒"
+          label="Mobile Number"
           value={profile?.mobile || user?.mobile || ''}
           locked
           keyboardType="phone-pad"
@@ -149,7 +156,10 @@ const TransporterEditProfileScreen = ({ route, navigation }) => {
         />
 
         {/* Location */}
-        <Text style={styles.sectionLabel}>📍 Business Location</Text>
+        <View style={styles.sectionLabelRow}>
+          <AppIcon name="location" size={14} color={COLORS.primary} />
+          <Text style={styles.sectionLabel}>Business Location</Text>
+        </View>
         <InputField
           label="Address"
           value={form.business_location_address}
@@ -178,7 +188,10 @@ const TransporterEditProfileScreen = ({ route, navigation }) => {
         />
 
         {/* Description */}
-        <Text style={styles.sectionLabel}>📝 About Your Business</Text>
+        <View style={styles.sectionLabelRow}>
+          <AppIcon name="documentText" size={14} color={COLORS.primary} />
+          <Text style={styles.sectionLabel}>About Your Business</Text>
+        </View>
         <InputField
           label="Description"
           value={form.description}
@@ -200,6 +213,12 @@ const TransporterEditProfileScreen = ({ route, navigation }) => {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 20, paddingBottom: 40 },
+  sectionLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
   sectionLabel: {
     fontSize: 15,
     fontWeight: '800',

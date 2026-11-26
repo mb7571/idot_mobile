@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS } from '../../styles/colors';
+import AppIcon, { IconLabel } from '../../components/AppIcon';
 import { serviceRequestAPI } from '../../api';
 import { StatusBadge, LoadingSpinner } from '../../components/SharedComponents';
 import { useAuth } from '../../context/AuthContext';
@@ -87,10 +88,10 @@ const RequestDetailScreen = ({ route }) => {
   const isRecipient = !!user && !isRequester && tp.user_id === user.id;
 
   const shipmentRows = [
-    { label: 'Vehicle Type', value: vt?.name, icon: '🚛' },
-    { label: 'Preferred Date', value: request.preferred_date ? formatDate(request.preferred_date) : null, icon: '📅' },
-    { label: 'Preferred Time', value: request.preferred_time, icon: '⏰' },
-    { label: 'Est. Weight', value: request.estimated_weight ? `${request.estimated_weight} kg` : null, icon: '⚖️' },
+    { label: 'Vehicle Type', value: vt?.name, icon: 'truck' },
+    { label: 'Preferred Date', value: request.preferred_date ? formatDate(request.preferred_date) : null, icon: 'calendar' },
+    { label: 'Preferred Time', value: request.preferred_time, icon: 'clock' },
+    { label: 'Est. Weight', value: request.estimated_weight ? `${request.estimated_weight} kg` : null, icon: 'weight' },
   ].filter((r) => r.value);
 
   return (
@@ -118,13 +119,16 @@ const RequestDetailScreen = ({ route }) => {
       {/* Route card */}
       <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardIcon}>🧭</Text>
+          <AppIcon name="compass" size={16} color={COLORS.primary} />
           <Text style={styles.cardTitle}>Route</Text>
         </View>
 
         <View style={styles.routeBox}>
           <View style={styles.routeSide}>
-            <Text style={styles.routeSideLabel}>🟢 FROM</Text>
+            <View style={styles.routeSideLabelRow}>
+              <AppIcon name="online" size={8} color="#10B981" />
+              <Text style={styles.routeSideLabel}>FROM</Text>
+            </View>
             <Text style={styles.routeSideValue}>
               {request.from_location_address || '—'}
             </Text>
@@ -137,7 +141,10 @@ const RequestDetailScreen = ({ route }) => {
           </View>
           <Text style={styles.routeArrow}>→</Text>
           <View style={styles.routeSide}>
-            <Text style={styles.routeSideLabelTo}>🔴 TO</Text>
+            <View style={styles.routeSideLabelRow}>
+              <AppIcon name="offline" size={8} color="#EF4444" />
+              <Text style={styles.routeSideLabelTo}>TO</Text>
+            </View>
             <Text style={styles.routeSideValue}>
               {request.to_location_address || '—'}
             </Text>
@@ -155,7 +162,7 @@ const RequestDetailScreen = ({ route }) => {
       {shipmentRows.length > 0 && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>📦</Text>
+            <AppIcon name="package" size={16} color={COLORS.primary} />
             <Text style={styles.cardTitle}>Shipment Details</Text>
           </View>
           {shipmentRows.map((row, i) => (
@@ -163,7 +170,9 @@ const RequestDetailScreen = ({ route }) => {
               key={row.label}
               style={[styles.infoRow, i === shipmentRows.length - 1 && styles.infoRowLast]}
             >
-              <Text style={styles.infoLabel}>{row.icon} {row.label}</Text>
+              <IconLabel icon={row.icon} size={12} textStyle={styles.infoLabel}>
+                {row.label}
+              </IconLabel>
               <Text style={styles.infoValue}>{row.value}</Text>
             </View>
           ))}
@@ -174,7 +183,7 @@ const RequestDetailScreen = ({ route }) => {
       {request.message ? (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>💬</Text>
+            <AppIcon name="message" size={16} color={COLORS.primary} />
             <Text style={styles.cardTitle}>Message</Text>
           </View>
           <Text style={styles.messageText}>{request.message}</Text>
@@ -185,12 +194,14 @@ const RequestDetailScreen = ({ route }) => {
       {isRecipient ? (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>👤</Text>
+            <AppIcon name="person" size={16} color={COLORS.primary} />
             <Text style={styles.cardTitle}>Customer Details</Text>
           </View>
           {customer.name && (
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>👤 Name</Text>
+              <IconLabel icon="person" size={12} textStyle={styles.infoLabel}>
+                Name
+              </IconLabel>
               <Text style={styles.infoValue}>{customer.name}</Text>
             </View>
           )}
@@ -200,12 +211,14 @@ const RequestDetailScreen = ({ route }) => {
               onPress={() => openDialer(customer.mobile)}
               activeOpacity={0.6}
             >
-              <Text style={styles.infoLabel}>📱 Mobile</Text>
+              <IconLabel icon="mobile" size={12} textStyle={styles.infoLabel}>
+                Mobile
+              </IconLabel>
               <View style={styles.infoValueAction}>
                 <Text style={[styles.infoValue, styles.linkValue]}>
                   {customer.mobile}
                 </Text>
-                <Text style={styles.callIcon}>📞</Text>
+                <AppIcon name="phone" size={14} color={COLORS.primary} />
               </View>
             </TouchableOpacity>
           )}
@@ -215,7 +228,9 @@ const RequestDetailScreen = ({ route }) => {
               onPress={() => openEmail(customer.email)}
               activeOpacity={0.6}
             >
-              <Text style={styles.infoLabel}>✉️ Email</Text>
+              <IconLabel icon="email" size={12} textStyle={styles.infoLabel}>
+                Email
+              </IconLabel>
               <Text style={[styles.infoValue, styles.linkValue]} numberOfLines={1}>
                 {customer.email}
               </Text>
@@ -228,24 +243,30 @@ const RequestDetailScreen = ({ route }) => {
       ) : (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>🚛</Text>
+            <AppIcon name="truck" size={16} color={COLORS.primary} />
             <Text style={styles.cardTitle}>Transporter Details</Text>
           </View>
           {tp.business_name && (
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>🏢 Business</Text>
+              <IconLabel icon="building" size={12} textStyle={styles.infoLabel}>
+                Business
+              </IconLabel>
               <Text style={styles.infoValue}>{tp.business_name}</Text>
             </View>
           )}
           {tp.business_type?.name && (
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>🏷️ Type</Text>
+              <IconLabel icon="tag" size={12} textStyle={styles.infoLabel}>
+                Type
+              </IconLabel>
               <Text style={styles.infoValue}>{tp.business_type.name}</Text>
             </View>
           )}
           {tp.contact_person_name && (
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>👤 Contact</Text>
+              <IconLabel icon="person" size={12} textStyle={styles.infoLabel}>
+                Contact
+              </IconLabel>
               <Text style={styles.infoValue}>{tp.contact_person_name}</Text>
             </View>
           )}
@@ -255,18 +276,22 @@ const RequestDetailScreen = ({ route }) => {
               onPress={() => openDialer(tp.mobile)}
               activeOpacity={0.6}
             >
-              <Text style={styles.infoLabel}>📱 Mobile</Text>
+              <IconLabel icon="mobile" size={12} textStyle={styles.infoLabel}>
+                Mobile
+              </IconLabel>
               <View style={styles.infoValueAction}>
                 <Text style={[styles.infoValue, styles.linkValue]}>
                   {tp.mobile}
                 </Text>
-                <Text style={styles.callIcon}>📞</Text>
+                <AppIcon name="phone" size={14} color={COLORS.primary} />
               </View>
             </TouchableOpacity>
           )}
           {(tp.business_location_address || tp.business_city) && (
             <View style={styles.infoRowLast}>
-              <Text style={styles.infoLabel}>📍 Location</Text>
+              <IconLabel icon="location" size={12} textStyle={styles.infoLabel}>
+                Location
+              </IconLabel>
               <Text style={styles.infoValue}>
                 {[tp.business_location_address, tp.business_city, tp.business_state]
                   .filter(Boolean)
@@ -284,7 +309,7 @@ const RequestDetailScreen = ({ route }) => {
       {(request.status_note || request.responded_at) && (
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Text style={styles.cardIcon}>🕒</Text>
+            <AppIcon name="clock" size={16} color={COLORS.primary} />
             <Text style={styles.cardTitle}>Status History</Text>
           </View>
           {request.responded_at && (
@@ -317,9 +342,12 @@ const RequestDetailScreen = ({ route }) => {
               colors={['#10B981', '#059669']}
               style={styles.actionGradient}
             >
-              <Text style={styles.actionText}>
-                {updating ? '…' : '✓ Accept Request'}
-              </Text>
+              <View style={styles.actionRow}>
+                {!updating && <AppIcon name="check" size={16} color={COLORS.white} />}
+                <Text style={styles.actionText}>
+                  {updating ? '…' : 'Accept Request'}
+                </Text>
+              </View>
             </LinearGradient>
           </TouchableOpacity>
           <TouchableOpacity
@@ -328,7 +356,10 @@ const RequestDetailScreen = ({ route }) => {
             disabled={updating}
             activeOpacity={0.8}
           >
-            <Text style={styles.declineText}>✕ Decline</Text>
+            <View style={styles.actionRow}>
+              <AppIcon name="close" size={14} color={COLORS.danger} />
+              <Text style={styles.declineText}>Decline</Text>
+            </View>
           </TouchableOpacity>
         </View>
       )}
@@ -355,9 +386,12 @@ const RequestDetailScreen = ({ route }) => {
             colors={['#10B981', '#059669']}
             style={styles.actionGradient}
           >
-            <Text style={styles.actionText}>
-              {updating ? '…' : '✓ Mark as Completed'}
-            </Text>
+            <View style={styles.actionRow}>
+              {!updating && <AppIcon name="check" size={16} color={COLORS.white} />}
+              <Text style={styles.actionText}>
+                {updating ? '…' : 'Mark as Completed'}
+              </Text>
+            </View>
           </LinearGradient>
         </TouchableOpacity>
       )}
@@ -521,6 +555,17 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   actionText: { color: COLORS.white, fontSize: 15, fontWeight: '700' },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  routeSideLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   declineBtn: {
     borderWidth: 1.5,
     borderColor: COLORS.danger,

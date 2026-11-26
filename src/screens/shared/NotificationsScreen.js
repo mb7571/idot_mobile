@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { COLORS } from '../../styles/colors';
+import AppIcon from '../../components/AppIcon';
 import { notificationAPI } from '../../api';
 import { EmptyState, LoadingSpinner } from '../../components/SharedComponents';
 import { formatDateTime } from '../../utils/helpers';
@@ -16,10 +17,10 @@ import { formatDateTime } from '../../utils/helpers';
 // Visual treatment per notification type (mirrors backend admin panel):
 // success | warning | alert | status_update | info (default)
 const TYPE_STYLES = {
-  success: { icon: '✅', color: COLORS.success, bg: '#D1FAE5' },
-  warning: { icon: '⚠️', color: COLORS.warning, bg: '#FEF3C7' },
-  alert: { icon: '🚨', color: COLORS.danger, bg: '#FEE2E2' },
-  status_update: { icon: '🔄', color: COLORS.primary, bg: COLORS.primaryLight },
+  success: { icon: 'checkCircle', color: COLORS.success, bg: '#D1FAE5' },
+  warning: { icon: 'warning', color: COLORS.warning, bg: '#FEF3C7' },
+  alert: { icon: 'siren', color: COLORS.danger, bg: '#FEE2E2' },
+  status_update: { icon: 'refresh', color: COLORS.primary, bg: COLORS.primaryLight },
   info: { icon: 'ℹ️', color: COLORS.primary, bg: COLORS.primaryLight },
 };
 
@@ -86,7 +87,7 @@ const NotificationsScreen = () => {
       >
         <View style={styles.cardTop}>
           <View style={[styles.iconBadge, { backgroundColor: typeStyle.bg }]}>
-            <Text style={styles.iconText}>{typeStyle.icon}</Text>
+            <AppIcon name={typeStyle.icon} size={18} color={typeStyle.color} />
           </View>
           <View style={styles.cardContent}>
             <View style={styles.cardHeader}>
@@ -129,7 +130,7 @@ const NotificationsScreen = () => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListEmptyComponent={
           <EmptyState
-            icon="🔔"
+            icon="bell"
             title="No Notifications"
             message="You don't have any notifications yet."
           />
